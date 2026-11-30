@@ -590,11 +590,11 @@
         <div class="label text-third-text-color text-sm">标签</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">5</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">6</div>
         <div class="label text-third-text-color text-sm">分类</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">48</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">49</div>
         <div class="label text-third-text-color text-sm">文章</div>
     </a>
 </div>
@@ -629,11 +629,11 @@
         <div class="label text-third-text-color text-sm">标签</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">5</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">6</div>
         <div class="label text-third-text-color text-sm">分类</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">48</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">49</div>
         <div class="label text-third-text-color text-sm">文章</div>
     </a>
 </div>
@@ -699,6 +699,92 @@
 			<div class="main-content">
 				<div class="home-content-container">
     <ul class="home-article-list">
+        
+            <li class="home-article-item">
+
+                
+
+                
+                    
+                
+
+                
+                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
+                        <a href="/cplusplus/shared_ptr/">
+                            <img src="/images/cpp/shared_ptr.webp" alt="共享智能指针 （std::shared_ptr）" class="w-full h-full object-cover dark:brightness-75 transition-all" />
+                        </a>
+                    </div>
+                
+                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
+                    <h3 class="home-article-title">
+                        <a href="/cplusplus/shared_ptr/">
+                            共享智能指针 （std::shared_ptr）
+                        </a>
+                    </h3>
+
+                    <div class="home-article-content markdown-body">
+                        
+                            
+                            
+在 C++ 中，智能指针（Smart Pointers）是用于管理动态分配内存的工具，可以自动释放内存，避免内存泄漏。它们在 C++11 及后续标准中通过标准库  提供，主要包括以下三种类型：C++11中提供了三种智能指针，使用这些智能指针时需要引用头文件：
+
+std::shared_ptr: 共享智能指针
+std::unique_ptr: 独占智能指针
+std::weak_ptr: 弱引...
+                        
+                    </div>
+
+                    <div class="home-article-meta-info-container">
+    <div class="home-article-meta-info">
+        <span><i class="fa-solid fa-calendars"></i>&nbsp;
+            <span class="home-article-date" data-date="Sat May 24 2025 02:38:41 GMT+0800">
+                
+                    2025-05-24
+                
+            </span>
+        </span>
+        
+            <span class="home-article-category">
+                <i class="fa-solid fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/C/">C++</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+        
+        
+            <span class="home-article-tag">
+                <i class="fa-solid fa-tags"></i>&nbsp;
+                <ul>
+                    
+                        <li>
+                            
+                            <a href="/tags/C-11/">C++11</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/C/">C++</a>&nbsp;
+                        </li>
+                    
+                </ul>
+            </span>
+        
+    </div>
+
+    <a href="/cplusplus/shared_ptr/">阅读全文<span class="seo-reader-text">共享智能指针 （std::shared_ptr）</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
+</div>
+
+                </div>
+            </li>
         
             <li class="home-article-item">
 
@@ -1449,89 +1535,6 @@ std::optional 用来表示“一个值可能存在，也可能不存在”。它
                 </div>
             </li>
         
-            <li class="home-article-item">
-
-                
-
-                
-                    
-                
-
-                
-                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
-                        <a href="/cplusplus/variant/">
-                            <img src="/images/cpp/variant.webp" alt="C++ 17 std::variant" class="w-full h-full object-cover dark:brightness-75 transition-all" />
-                        </a>
-                    </div>
-                
-                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
-                    <h3 class="home-article-title">
-                        <a href="/cplusplus/variant/">
-                            C++ 17 std::variant
-                        </a>
-                    </h3>
-
-                    <div class="home-article-content markdown-body">
-                        
-                            
-                            C++ 17 std::variant
-std::variant 是 C++17 提供的一个类型安全联合体（type-safe union）。它可以在多个类型中保存其中一个值，但和传统 union 不同的是，它知道自己当前存的是哪一种类型。
-
-1. 为什么需要 std::variant？以前如果一个变量可能是多种类型，常见做法一般有几种：
-
-用 union
-用基类指针 + 多态
-自己维护一个...
-                        
-                    </div>
-
-                    <div class="home-article-meta-info-container">
-    <div class="home-article-meta-info">
-        <span><i class="fa-solid fa-calendars"></i>&nbsp;
-            <span class="home-article-date" data-date="Fri Nov 29 2024 19:00:00 GMT+0800">
-                
-                    2024-11-29
-                
-            </span>
-        </span>
-        
-            <span class="home-article-category">
-                <i class="fa-solid fa-folders"></i>&nbsp;
-            <ul>
-                
-                
-                    
-                        
-                        <li>
-                            <a href="/categories/C/">C++</a>&nbsp;
-                        </li>
-                    
-                    
-                
-            </ul>
-        </span>
-        
-        
-            <span class="home-article-tag">
-                <i class="fa-solid fa-tags"></i>&nbsp;
-                <ul>
-                    
-                        <li>
-                            
-                            <a href="/tags/C-17/">C++ 17</a>&nbsp;
-                        </li>
-                    
-                </ul>
-            </span>
-        
-    </div>
-
-    <a href="/cplusplus/variant/">阅读全文<span class="seo-reader-text">C++ 17 std::variant</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
-</div>
-
-                </div>
-            </li>
-        
     </ul>
 
     <div class="home-paginator px-7 py-5">
@@ -1562,11 +1565,11 @@ std::variant 是 C++17 提供的一个类型安全联合体（type-safe union）
                 
                 <p class="post-count space-x-0.5">
                     <span>
-                        共撰写了 48 篇文章
+                        共撰写了 49 篇文章
                     </span>
                     
                         <span>
-                            共 45.3k 字
+                            共 47.5k 字
                         </span>
                     
                 </p>
