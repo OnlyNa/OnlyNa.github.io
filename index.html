@@ -694,7 +694,7 @@
 
         <div class="statistics flex justify-around my-2.5">
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">33</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">35</div>
         <div class="label text-third-text-color text-sm">标签</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
@@ -702,7 +702,7 @@
         <div class="label text-third-text-color text-sm">分类</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">49</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">50</div>
         <div class="label text-third-text-color text-sm">文章</div>
     </a>
 </div>
@@ -733,7 +733,7 @@
 </div>
                 <div class="statistics flex justify-around my-2.5">
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">33</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">35</div>
         <div class="label text-third-text-color text-sm">标签</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
@@ -741,7 +741,7 @@
         <div class="label text-third-text-color text-sm">分类</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">49</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">50</div>
         <div class="label text-third-text-color text-sm">文章</div>
     </a>
 </div>
@@ -807,6 +807,94 @@
 			<div class="main-content">
 				<div class="home-content-container">
     <ul class="home-article-list">
+        
+            <li class="home-article-item">
+
+                
+
+                
+                    
+                
+
+                
+                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
+                        <a href="/2026/11/30/klipper/bed-leveling-thermal-drift-model/">
+                            <img src="/images/klipper/bed-leveling-thermal-drift-model.png" alt="热床调平：温漂模型原理与不同温度下的床面补偿" class="w-full h-full object-cover dark:brightness-75 transition-all" />
+                        </a>
+                    </div>
+                
+                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
+                    <h3 class="home-article-title">
+                        <a href="/2026/11/30/klipper/bed-leveling-thermal-drift-model/">
+                            热床调平：温漂模型原理与不同温度下的床面补偿
+                        </a>
+                    </h3>
+
+                    <div class="home-article-content markdown-body">
+                        
+                            
+                            热床调平：温漂模型原理与不同温度下的床面补偿常规的热床调平，是在某一个温度下测出一张 bed_mesh，然后默认这张床面在其他温度下也成立。
+问题是热床的形状会随温度变。55℃ 下测好的网格，到了 100℃ 并不还是那个形状，直接套用，第一层高度就会在不同区域出现系统性偏差。
+这篇文章讲一种处理办法：把热床调平拆成基准床面和温度引起的变形两部分，离线把后者建成模型，打印时按目标床温直接算出对...
+                        
+                    </div>
+
+                    <div class="home-article-meta-info-container">
+    <div class="home-article-meta-info">
+        <span><i class="fa-solid fa-calendars"></i>&nbsp;
+            <span class="home-article-date" data-date="Mon Nov 30 2026 16:58:19 GMT+0800">
+                
+                    2026-11-30
+                
+            </span>
+        </span>
+        
+            <span class="home-article-category">
+                <i class="fa-solid fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/Klipper/">Klipper</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+        
+        
+            <span class="home-article-tag">
+                <i class="fa-solid fa-tags"></i>&nbsp;
+                <ul>
+                    
+                        <li>
+                            
+                            <a href="/tags/Klipper/">Klipper</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/%E7%83%AD%E5%BA%8A%E8%B0%83%E5%B9%B3/">热床调平</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/bed-mesh/">bed_mesh</a>&nbsp;
+                        </li>
+                    
+                </ul>
+            </span>
+        
+    </div>
+
+    <a href="/2026/11/30/klipper/bed-leveling-thermal-drift-model/">阅读全文<span class="seo-reader-text">热床调平：温漂模型原理与不同温度下的床面补偿</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
+</div>
+
+                </div>
+            </li>
         
             <li class="home-article-item">
 
@@ -1290,7 +1378,7 @@ HTTP REST
                     
                         <li>
                             | 
-                            <a href="/tags/JSON-RPC/">JSON-RPC</a>&nbsp;
+                            <a href="/tags/Python/">Python</a>&nbsp;
                         </li>
                     
                 </ul>
@@ -1565,7 +1653,7 @@ Main...
                     
                         <li>
                             | 
-                            <a href="/tags/JSON-RPC/">JSON-RPC</a>&nbsp;
+                            <a href="/tags/Tornado/">Tornado</a>&nbsp;
                         </li>
                     
                 </ul>
@@ -1672,90 +1760,6 @@ D-Bus调用返回权限拒绝错误
                 </div>
             </li>
         
-            <li class="home-article-item">
-
-                
-
-                
-                    
-                
-
-                
-                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
-                        <a href="/cplusplus/unique_ptr/">
-                            <img src="/images/cpp/unique-prt.webp" alt="独占智能指针（std::unique_ptr）" class="w-full h-full object-cover dark:brightness-75 transition-all" />
-                        </a>
-                    </div>
-                
-                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
-                    <h3 class="home-article-title">
-                        <a href="/cplusplus/unique_ptr/">
-                            独占智能指针（std::unique_ptr）
-                        </a>
-                    </h3>
-
-                    <div class="home-article-content markdown-body">
-                        
-                            
-                            
-在 C++ 中，std::unique_ptr 是 C++11 引入的智能指针，用于管理动态分配的资源，提供独占所有权语义。它确保一个资源在任一时刻仅由一个指针拥有，自动释放资源，避免内存泄漏。std::unique_ptr 是 std::auto_ptr 的现代替代品，性能高效且更安全。
-
-1. 什么是 std::unique_ptr？std::unique_ptr 是一个轻量级的智能指...
-                        
-                    </div>
-
-                    <div class="home-article-meta-info-container">
-    <div class="home-article-meta-info">
-        <span><i class="fa-solid fa-calendars"></i>&nbsp;
-            <span class="home-article-date" data-date="Sat May 24 2025 04:05:35 GMT+0800">
-                
-                    2025-05-24
-                
-            </span>
-        </span>
-        
-            <span class="home-article-category">
-                <i class="fa-solid fa-folders"></i>&nbsp;
-            <ul>
-                
-                
-                    
-                        
-                        <li>
-                            <a href="/categories/C/">C++</a>&nbsp;
-                        </li>
-                    
-                    
-                
-            </ul>
-        </span>
-        
-        
-            <span class="home-article-tag">
-                <i class="fa-solid fa-tags"></i>&nbsp;
-                <ul>
-                    
-                        <li>
-                            
-                            <a href="/tags/C-11/">C++11</a>&nbsp;
-                        </li>
-                    
-                        <li>
-                            | 
-                            <a href="/tags/C/">C++</a>&nbsp;
-                        </li>
-                    
-                </ul>
-            </span>
-        
-    </div>
-
-    <a href="/cplusplus/unique_ptr/">阅读全文<span class="seo-reader-text">独占智能指针（std::unique_ptr）</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
-</div>
-
-                </div>
-            </li>
-        
     </ul>
 
     <div class="home-paginator px-7 py-5">
@@ -1786,11 +1790,11 @@ D-Bus调用返回权限拒绝错误
                 
                 <p class="post-count space-x-0.5">
                     <span>
-                        共撰写了 49 篇文章
+                        共撰写了 50 篇文章
                     </span>
                     
                         <span>
-                            共 47.5k 字
+                            共 49.4k 字
                         </span>
                     
                 </p>
