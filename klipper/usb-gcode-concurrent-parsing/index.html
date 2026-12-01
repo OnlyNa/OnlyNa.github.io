@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="G-code 解析,forkserver,ProcessPoolExecutor,元数据,并发">
+    
+    
+    <meta name="author" content="枫">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    
+    
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://onlyna.github.io/klipper/usb-gcode-concurrent-parsing/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="Jeffrey&#39;s Notes - C++、Qt、Python、Vue3 技术学习笔记与日常编码经验">
+<meta property="og:type" content="article">
+<meta property="og:title" content="如何优化 U 盘大体积 G-code 的并发解析">
+<meta property="og:url" content="https://onlyna.github.io/klipper/usb-gcode-concurrent-parsing/index.html">
+<meta property="og:site_name" content="Jeffrey&#39;s Notes">
+<meta property="og:description" content="Jeffrey&#39;s Notes - C++、Qt、Python、Vue3 技术学习笔记与日常编码经验">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://onlyna.github.io/images/site/logo.png">
+<meta property="article:published_time" content="2026-12-01T09:24:37.000Z">
+<meta property="article:modified_time" content="2026-12-01T09:23:53.160Z">
+<meta property="article:author" content="枫">
+<meta property="article:tag" content="Klipper">
+<meta property="article:tag" content="Moonraker">
+<meta property="article:tag" content="Python">
+<meta property="article:tag" content="性能优化">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://onlyna.github.io/images/site/logo.png">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/images/site/favicon.ico" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/site/favicon.ico">
+    <meta name="theme-color" content="#425AEF">
+    <link rel="shortcut icon" href="/images/site/favicon.ico">
+    <!--- Page Info-->
+    
+    <title>
+        
+            如何优化 U 盘大体积 G-code 的并发解析 | Jeffrey&#39;s Notes
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    <script data-swup-reload-script>var _hmt = _hmt || []; (function() { var hm = document.createElement("script"); hm.src = "https://hm.baidu.com/hm.js?04778b0ec01413f4c939eb9e9c07c4a2"; var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(hm, s); })();</script>
+                
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"onlyna.github.io","root":"/","language":"zh-CN","path":"search.json"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.6,"image_border_radius":"14px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"3.2rem","h2":"2.4rem","h3":"1.9rem","h4":"1.6rem","h5":"1.4rem","h6":"1.3rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":true,"auto":false,"list":["C++ 工程师"]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"vs2015"},"font":{"enable":false,"family":null,"url":null}},"toc":{"enable":true,"max_depth":3,"number":true,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":true,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-light.webp","skip_dirs":[]}},"colors":{"primary":"#425AEF","secondary":null,"default_mode":"light"},"global":{"fonts":{"chinese":{"enable":false,"family":null,"url":null},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1000px","sidebar_width":"210px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":false,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/images/site/logo.png","description":"Jeffrey's Notes - C++、Qt、Python、Vue3 技术学习笔记与日常编码经验"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/wallhaven-wqery6-light.webp","dark":"/images/wallhaven-wqery6-dark.webp"},"title":"Jeffrey's Notes","subtitle":{"text":["慢一点，但别停下来"],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn"},"typing_speed":100,"backing_speed":80,"starting_delay":500,"backing_delay":1500,"loop":true,"smart_backspace":true},"text_color":{"light":"#fff","dark":"#d1d1b6"},"text_style":{"title_size":"2.8rem","subtitle_size":"1.5rem","line_height":1.2},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/OnlyNa"},{"icon":"fa-solid fa-at","url":"hjf0417@qq.com"},{"icon":"fa-solid fa-rss","url":"/atom.xml"},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":true},"aplayer":{"enable":false,"type":"fixed","audios":[{"name":null,"artist":null,"url":null,"cover":null,"lrc":null}]},"mermaid":{"enable":false,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#425AEF","right":"#367df7","transparency":35},"width":{"home":"1200px","pages":"1000px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"},"专栏":{"icon":"fa-regular fa-book","submenus":{"C++":"/cplusplus/","日常":"/everyday/"}},"文章":{"icon":"fa-regular fa-folder-open","submenus":{"归档":"/archives/","分类":"/categories/","标签":"/tags/"}},"关于":{"icon":"fa-regular fa-user","submenus":{"关于本人":"/about/","随便逛逛":"/random/"}}},"search":{"enable":true,"preload":false}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"info","announcement":"欢迎来看我的博客鸭~","show_on_mobile":true,"links":{"归档":{"path":"/archives/","icon":"fa-regular fa-archive"},"分类":{"path":"/categories/","icon":"fa-regular fa-folder"},"标签":{"path":"/tags/","icon":"fa-regular fa-tags"},"日常":{"path":"/everyday/","icon":"fa-regular fa-lightbulb"}}},"article_date_format":"YYYY-MM-DD","excerpt_length":200,"categories":{"enable":true,"limit":3},"tags":{"enable":true,"limit":3}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-heart fa-beat\" style=\"--fa-animation-duration: 0.5s; color: #f54545\"></i>","start":"2022/11/02 00:00:00","statistics":true,"customize":null,"icp":{"enable":false,"number":null,"url":null}},"footerStart":"2022/11/02 00:00:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"};
+    window.i18n = {"search":"站内搜索您需要的内容...","toc":"目录","prev":"上一页","next":"下一页","prev_posts":"上一篇","next_posts":"下一篇","page":"第 %d 页","recent_posts":"最新文章","share":"分享","powered_by":"由 %s 驱动","theme":"主题","rss_feed":"RSS Feed","category":"分类","categories":"分类","tag":"标签","tags":"标签","post":"文章","posts":"文章","tagcloud":"标签云","comment":"评论","comments":"评论","top":"置顶","sticky":"置顶","go-back-home":"回到首页","masonry_loading":"照片加载中...","image_viewer":"图片查看器","close":"关闭","exif":{"title":"EXIF","cards":{"camera":"相机","lens":"镜头","exposure":"曝光","other":"其他"},"fields":{"make":"品牌","model":"机型","date_taken":"拍摄时间","lens_model":"镜头","focal_length":"焦距","focus_mode":"对焦模式","shutter":"快门","aperture":"光圈","iso":"感光度","exposure_program":"曝光程序","exposure_compensation":"曝光补偿","metering_mode":"测光模式","flash":"闪光灯","white_balance":"白平衡","latitude":"纬度","longitude":"经度","altitude":"海拔"},"status":{"loading":"加载中...","no_exif":"无 EXIF 信息","library_missing":"EXIF 库未加载","image_source_missing":"图片地址不可用","unavailable":"EXIF 不可用（可能被 CORS 阻止或缺少元数据）","flag_unavailable":"EXIF 不可用"}},"home":"首页","archive":"归档","archives":"归档","about":"关于","links":"链接","link":"链接","friends":"友情链接","friend":"友情链接","timeline":"时间轴","shuoshuo":"说说","bookmarks":"书签","site_uv":"访问人数","site_pv":"总访问量","read_more":"阅读全文","wordcount":"字","min2read":"分钟","changelog":"更新日志","status":"状态","runtime":"博客已运行","days":"天","hours":"小时","minutes":"分钟","seconds":"秒","optimized_by":"并由 Evan 进行优化","rights":"版权所有","site_posts":"共撰写了 %s 篇文章","site_wordcount":"共 %s 字","copyright":{"title":"标题","author":"作者","link":"链接","create_time":"创建于","update_time":"更新于","license_title":"版权声明","license_content":"本文章采用 %s 进行许可。","all_rights_reserved":"版权所有 &#169 %s，禁止转载。","public_domain":"本文为公有领域作品，可自由转载、引用。"},"ago":{"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"},"create_time":"创建","update_time":"更新","expired":"这篇文章最后更新于 %s 天前，内容可能已经过时。"};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Jeffrey's Notes" type="application/atom+xml">
+</head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+                <a class="logo-image h-8 w-8 sm:w-10 sm:h-10 mr-3" href="/">
+                    <img src="/images/site/logo.png" class="w-full h-full rounded-xs">
+                </a>
+            
+            <a class="logo-title" href="/">
+                
+                Jeffrey&#39;s Notes
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/"
+                                        >
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    首页
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="has-dropdown"
+                                   href="#"
+                                        onClick=&#34;return false;&#34;>
+                                    <i class="fa-regular fa-book fa-fw"></i>
+                                    专栏
+                                    <i class="fa-solid fa-chevron-down fa-fw"></i>
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                                    <ul class="sub-menu">
+                                        
+                                            <li>
+                                                <a href="/cplusplus/">
+                                                    C++
+                                                </a>
+                                            </li>
+                                        
+                                            <li>
+                                                <a href="/everyday/">
+                                                    日常
+                                                </a>
+                                            </li>
+                                        
+                                    </ul>
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="has-dropdown"
+                                   href="#"
+                                        onClick=&#34;return false;&#34;>
+                                    <i class="fa-regular fa-folder-open fa-fw"></i>
+                                    文章
+                                    <i class="fa-solid fa-chevron-down fa-fw"></i>
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                                    <ul class="sub-menu">
+                                        
+                                            <li>
+                                                <a href="/archives/">
+                                                    归档
+                                                </a>
+                                            </li>
+                                        
+                                            <li>
+                                                <a href="/categories/">
+                                                    分类
+                                                </a>
+                                            </li>
+                                        
+                                            <li>
+                                                <a href="/tags/">
+                                                    标签
+                                                </a>
+                                            </li>
+                                        
+                                    </ul>
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="has-dropdown"
+                                   href="#"
+                                        onClick=&#34;return false;&#34;>
+                                    <i class="fa-regular fa-user fa-fw"></i>
+                                    关于
+                                    <i class="fa-solid fa-chevron-down fa-fw"></i>
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                                    <ul class="sub-menu">
+                                        
+                                            <li>
+                                                <a href="/about/">
+                                                    关于本人
+                                                </a>
+                                            </li>
+                                        
+                                            <li>
+                                                <a href="/random/">
+                                                    随便逛逛
+                                                </a>
+                                            </li>
+                                        
+                                    </ul>
+                                
+                            </li>
+                    
+                    
+                        <li class="navbar-item search search-popup-trigger">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </li>
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                    <div class="icon-item search search-popup-trigger"><i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                
+                <div class="icon-item navbar-bar">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/"
+                        >
+                            <span>
+                                首页
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item-sub text-base my-1.5 flex flex-col w-full">
+                        
+                        <div class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary cursor-pointer text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                             navbar-data-toggle="submenu-专栏"
+                        >
+                            <span>
+                                专栏
+                            </span>
+                            
+                                <i class="fa-solid fa-chevron-right fa-sm fa-fw transition-all"></i>
+                            
+                        </div>
+                        
+
+                        
+                            <div class="flex-col items-start px-2 py-2 hidden" data-target="submenu-专栏">
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/cplusplus/">C++</a>
+                                    </div>
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/everyday/">日常</a>
+                                    </div>
+                                
+                            </div>
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item-sub text-base my-1.5 flex flex-col w-full">
+                        
+                        <div class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary cursor-pointer text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                             navbar-data-toggle="submenu-文章"
+                        >
+                            <span>
+                                文章
+                            </span>
+                            
+                                <i class="fa-solid fa-chevron-right fa-sm fa-fw transition-all"></i>
+                            
+                        </div>
+                        
+
+                        
+                            <div class="flex-col items-start px-2 py-2 hidden" data-target="submenu-文章">
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/archives/">归档</a>
+                                    </div>
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/categories/">分类</a>
+                                    </div>
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/tags/">标签</a>
+                                    </div>
+                                
+                            </div>
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item-sub text-base my-1.5 flex flex-col w-full">
+                        
+                        <div class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary cursor-pointer text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                             navbar-data-toggle="submenu-关于"
+                        >
+                            <span>
+                                关于
+                            </span>
+                            
+                                <i class="fa-solid fa-chevron-right fa-sm fa-fw transition-all"></i>
+                            
+                        </div>
+                        
+
+                        
+                            <div class="flex-col items-start px-2 py-2 hidden" data-target="submenu-关于">
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/about/">关于本人</a>
+                                    </div>
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/random/">随便逛逛</a>
+                                    </div>
+                                
+                            </div>
+                        
+                    </li>
+            
+
+            
+            
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/archives/"
+                        >
+                            <span>归档</span>
+                            <i class="fa-regular fa-archive fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/categories/"
+                        >
+                            <span>分类</span>
+                            <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/tags/"
+                        >
+                            <span>标签</span>
+                            <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/everyday/"
+                        >
+                            <span>日常</span>
+                            <i class="fa-regular fa-lightbulb fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">36</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">6</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">51</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			
+			
+			<img src="/images/klipper/usb-gcode-concurrent-parsing.png" alt="如何优化 U 盘大体积 G-code 的并发解析" class="w-full h-60 sm:h-72 md:h-80 object-cover sm:rounded-t-large dark:brightness-75" />
+			
+			<div class="w-full flex items-center absolute bottom-0 justify-start">
+				<h1 class="article-title-cover text-center mx-6 my-6 text-second-text-color bg-background-color-transparent px-4 py-3 text-3xl sm:text-4xl md:text-5xl font-semibold backdrop-blur-lg rounded-xl border border-border-color ">如何优化 U 盘大体积 G-code 的并发解析</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="https://bu.dusays.com/2023/04/27/64496e511b09c.jpg">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">枫</span>
+					
+					<span class="author-label ml-1.5 text-xs px-2 py-0.5 rounded-small text-third-text-color border border-shadow-color-1">C++ 工程师</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2026-12-01 17:24:37</span>
+        <span class="mobile">2026-12-01 17:24:37</span>
+        <span class="hover-info">创建</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-12-01 17:23:53</span>
+            <span class="mobile">2026-12-01 17:23:53</span>
+            <span class="hover-info">更新</span>
+        </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/Klipper/">Klipper</a>&nbsp;
+                        </li>
+                    
+                    
+                
+                    
+                        
+                            <li>></li>
+                        
+                        <li>
+                            <a href="/categories/Klipper/Moonraker/">Moonraker</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/tags/Klipper/">Klipper</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/Moonraker/">Moonraker</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/Python/">Python</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/">性能优化</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+        <span class="article-wordcount article-meta-item">
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>4.2k 字</span>
+        </span>
+    
+    
+        <span class="article-min2read article-meta-item">
+            <i class="fa-regular fa-clock"></i>&nbsp;<span>15 分钟</span>
+        </span>
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<p>在基于 Klipper + Moonraker 的 3D 打印机上位机中，用户插上 U 盘后往往希望立刻看到文件列表、模型缩略图，以及层高、耗材用量、预计打印时间等元数据。</p>
+<p>本地磁盘上的 G-code 文件通常可以放心地扫描并持久化到本地数据库；但 <strong>U 盘场景完全不同</strong>：U 盘随时可能插拔、更换，甚至插进来一张带有上百个切片文件的大容量存储卡，不适合把所有外部文件长期塞进本地元数据库，因此往往需要一套<strong>按需临时解析</strong>的接口。</p>
+<p>当 U 盘里的文件一多、单个 G-code 动辄几十到上百 MB 时，原本“凑合能跑”的临时解析方案很快就会在嵌入式 ARM 主板（如树莓派等算力受限环境）上暴露出严重的卡顿与并发阻塞问题。本文分享一次针对该链路的优化实践——从<strong>进程调度模型、并发缓存控制</strong>，一直优化到<strong>单文件正则解析热路径</strong>。</p>
+<hr>
+<h2 id="一、先诊断瓶颈：为什么扫个-U-盘这么慢？"><a href="#一、先诊断瓶颈：为什么扫个-U-盘这么慢？" class="headerlink" title="一、先诊断瓶颈：为什么扫个 U 盘这么慢？"></a>一、先诊断瓶颈：为什么扫个 U 盘这么慢？</h2><p>把整条链路拆开来看，性能卡顿主要来自三层叠加的开销：</p>
+<h3 id="1-架构层面：“每个文件起一次-Python-子进程”"><a href="#1-架构层面：“每个文件起一次-Python-子进程”" class="headerlink" title="1. 架构层面：“每个文件起一次 Python 子进程”"></a>1. 架构层面：“每个文件起一次 Python 子进程”</h3><p>为了隔离解析风险与复用 CLI 脚本，旧版实现沿用了本地文件入库时的模式：每次收到扫描请求，先在磁盘写一个临时 JSON 配置文件，再通过命令行拉起一个新的 Python 子进程去运行解析脚本，通过 stdout 吐出 JSON 结果后再删掉临时文件。</p>
+<p>这意味着 U 盘目录里有 50 个文件，系统就要冷启动 50 次 Python 解释器、重复 <code>import</code> 50 次标准库与 Pillow 图像处理库。在嵌入式设备上，光进程创建和模块加载开销就已经非常可观。</p>
+<h3 id="2-I-O-与并发层面：无缓存、无去重、主线程同步扫盘"><a href="#2-I-O-与并发层面：无缓存、无去重、主线程同步扫盘" class="headerlink" title="2. I&#x2F;O 与并发层面：无缓存、无去重、主线程同步扫盘"></a>2. I&#x2F;O 与并发层面：无缓存、无去重、主线程同步扫盘</h3><ul>
+<li><strong>没有结果缓存</strong>：每次打开或刷新目录都要重新读取 U 盘并解析；更糟的是，如果所有缩略图都直接丢在同一个临时目录下，不同子目录里的同名文件（如 <code>dirA/benchy.gcode</code> 和 <code>dirB/benchy.gcode</code>）还会互相覆盖。</li>
+<li><strong>缺少并发去重与限流</strong>：前端并发请求扫描树形目录时，同一文件可能被重复派发，多文件并发也可能瞬间把 CPU 和内存打满。</li>
+<li><strong>主事件循环被慢速 U 盘拖死</strong>：<code>asyncio</code> 单线程事件循环一旦同步调用 <code>os.listdir</code> 加多次 <code>os.path.exists</code> &#x2F; <code>isdir</code> &#x2F; <code>isfile</code> &#x2F; <code>stat</code>，只要 U 盘 I&#x2F;O 稍慢，WebSocket 心跳和页面控制响应就会跟着一起卡顿。</li>
+</ul>
+<h3 id="3-解析内核层面：对着-1-MiB-文本反复跑全量正则"><a href="#3-解析内核层面：对着-1-MiB-文本反复跑全量正则" class="headerlink" title="3. 解析内核层面：对着 1 MiB 文本反复跑全量正则"></a>3. 解析内核层面：对着 1 MiB 文本反复跑全量正则</h3><p>切片器生成的 G-code 元数据通常集中在文件头和文件尾，解析器会各读取最多 <code>1 MiB</code> 的头部和尾部文本。但旧实现里存在大量隐形 CPU 浪费：</p>
+<ul>
+<li><strong>切片器识别阶段</strong>：逐一拿多个正则去扫整段 <code>1 MiB</code> 头部文本；</li>
+<li><strong>行尾定位阶段</strong>：为了找最后一条 <code>G</code>&#x2F;<code>M</code> 指令的字节位置，直接把整段 <code>1 MiB</code> 尾部文本做切片反转（<code>footer_data[::-1]</code>）再匹配；</li>
+<li><strong>尾部配置提取阶段</strong>：PrusaSlicer &#x2F; OrcaSlicer &#x2F; BambuStudio 等切片器会把几十个参数集中写在文件最末尾，但旧代码中近 20 个解析方法每一个都从头扫描整段 <code>1 MiB</code> 尾部；</li>
+<li><strong>JSON 注释提取阶段</strong>：对于把多个字段打包在一条 JSON 注释（如 <code>PRINTINFO</code>）中的切片器，十几个字段 getter 每次都要各自重新跑一次正则 + <code>json.loads()</code>。</li>
+</ul>
+<hr>
+<h2 id="二、进程模型重构：为什么选择-forkserver-预热池？"><a href="#二、进程模型重构：为什么选择-forkserver-预热池？" class="headerlink" title="二、进程模型重构：为什么选择 forkserver 预热池？"></a>二、进程模型重构：为什么选择 <code>forkserver</code> 预热池？</h2><p>Python 有 GIL，正则匹配、字符串切片和 Pillow 缩略图缩放都是 CPU 密集型任务，纯靠线程池无法真正多核并行，还会跟主事件循环抢占 Python 字节码执行时间。因此，多进程池（<code>ProcessPoolExecutor</code>）是更合理的选择。</p>
+<p>但在 Linux 异步服务中起多进程，创建方式（start method）非常讲究：</p>
+<table>
+<thead>
+<tr>
+<th align="left">进程创建方式</th>
+<th align="left">优点</th>
+<th align="left">在异步服务中的隐患 &#x2F; 缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong><code>fork</code></strong></td>
+<td align="left">启动极快，写时复制（COW）共享内存</td>
+<td align="left">主进程已有 <code>asyncio</code> 线程池、D-Bus&#x2F;inotify 等后台线程，直接 <code>fork</code> 极易触发锁状态不一致导致的死锁</td>
+</tr>
+<tr>
+<td align="left"><strong><code>spawn</code></strong></td>
+<td align="left">进程干净，无多线程死锁问题</td>
+<td align="left">每个 worker 都要完整冷启动解释器并重新 <code>import</code> 所有模块，失去常驻提速意义</td>
+</tr>
+<tr>
+<td align="left"><strong><code>forkserver</code></strong></td>
+<td align="left"><strong>兼顾两者</strong>：先起一个干净的单线程服务端进程，再由它 <code>fork</code> 出 worker</td>
+<td align="left">唯一需要注意：无法传递不可 <code>pickle</code> 的对象（下文有兜底）</td>
+</tr>
+</tbody></table>
+<p>基于 <code>forkserver</code>，设计分三步：</p>
+<h3 id="1-模块预加载-屏障预热"><a href="#1-模块预加载-屏障预热" class="headerlink" title="1. 模块预加载 + 屏障预热"></a>1. 模块预加载 + 屏障预热</h3><p>在系统就绪（Klipper Ready）后，异步拉起包含 4 个 worker 的进程池，并通过 <code>set_forkserver_preload</code> 让 <code>forkserver</code> 提前把解析模块（连带 <code>re</code>、<code>json</code>、<code>PIL.Image</code> 等重型依赖）加载进内存。同时在 worker 初始化函数里显式调用 <code>Image.preinit()</code> 预初始化 Pillow 的图像格式插件：</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">init_usb_worker</span>(<span class="params">ready: Barrier</span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">    Image.preinit()</span><br><span class="line">    ready.wait()</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">start_workers</span>() -&gt; ProcessPoolExecutor:</span><br><span class="line">    context = get_context(<span class="string">&quot;forkserver&quot;</span>)</span><br><span class="line">    context.set_forkserver_preload([parser.__name__])</span><br><span class="line">    pool = ProcessPoolExecutor(</span><br><span class="line">        max_workers=<span class="number">4</span>,</span><br><span class="line">        mp_context=context,</span><br><span class="line">        initializer=parser.init_usb_worker,</span><br><span class="line">        initargs=(context.Barrier(<span class="number">4</span>),),</span><br><span class="line">    )</span><br><span class="line">    <span class="comment"># 主动提交 4 个轻量探测任务，确保所有 worker 真正拉起并完成 init_usb_worker</span></span><br><span class="line">    <span class="keyword">for</span> fut <span class="keyword">in</span> [pool.submit(os.getpid) <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">4</span>)]:</span><br><span class="line">        fut.result()</span><br><span class="line">    <span class="keyword">return</span> pool</span><br></pre></td></tr></table></figure></div>
+
+<p><strong>为什么要加 <code>Barrier</code> 并提交 4 个 <code>os.getpid</code>？</strong><br>因为 <code>ProcessPoolExecutor</code> 在没有任务时可能是懒加载的，或者只唤醒部分进程。用 <code>Barrier(4)</code> 加探测任务可以在后台预热阶段就迫使全部 4 个 worker 完成进程派生和 <code>Image.preinit()</code>，避免第一个用户请求进来时撞上冷启动延迟。</p>
+<h3 id="2-序列化兼容性探测与“冷路径不干等”"><a href="#2-序列化兼容性探测与“冷路径不干等”" class="headerlink" title="2. 序列化兼容性探测与“冷路径不干等”"></a>2. 序列化兼容性探测与“冷路径不干等”</h3><p>Moonraker 支持插件注册自定义 G-code 处理器，如果其中夹带了局部函数等不可 <code>pickle</code> 对象，扔进进程池就会报错。因此派发前会先试探一次 <code>pickle.dumps(processors)</code>，不可序列化时自动降级到线程池执行。</p>
+<p>此外，如果用户刚开机还没完成进程池预热就立刻插上 U 盘浏览，也没必要让请求干等 4 个进程全起来——在进程池尚未就绪且无需强制跨进程执行时，请求可以直接走“冷路径”在受锁保护的线程里立即开始解析，等这一批任务跑完后，回调函数再在后台悄悄把进程池预热补齐。同时在服务退出阶段，将组件 <code>close()</code> 改为异步，等待所有在途解析任务收尾后再安全关闭进程池，避免留下僵尸进程。</p>
+<hr>
+<h2 id="三、并发控制与缓存体系：既要快，更要稳"><a href="#三、并发控制与缓存体系：既要快，更要稳" class="headerlink" title="三、并发控制与缓存体系：既要快，更要稳"></a>三、并发控制与缓存体系：既要快，更要稳</h2><p>消除了进程启动开销，接下来要解决的是“不要重复解析”和“并发下不要出错”。整体请求流转如下：</p>
+<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">收到 U 盘文件解析请求</span><br><span class="line">  → 线程池检查路径合法性与文件 stat 指纹</span><br><span class="line">  → 按请求顺序领取状态与缓存结果</span><br><span class="line">  → WeakValueDictionary 获取路径级异步锁</span><br><span class="line">  → 等待锁后重查缓存：命中 → 深拷贝并返回元数据</span><br><span class="line">                     未命中 ↓</span><br><span class="line">  → Semaphore(4) 全局并发槽位限流</span><br><span class="line">  → 创建后台 Task 并用 asyncio.shield 等待</span><br><span class="line">  → forkserver 进程池 / 冷路径线程池执行解析</span><br><span class="line">  → 二次校验文件 stat 指纹与解析前一致</span><br><span class="line">  → 写入内存缓存并释放锁与槽位</span><br></pre></td></tr></table></figure></div>
+
+<p>其中有几个并发上的关键细节：</p>
+<h3 id="1-五元组指纹-缩略图目录哈希隔离-TOCTOU-防护"><a href="#1-五元组指纹-缩略图目录哈希隔离-TOCTOU-防护" class="headerlink" title="1. 五元组指纹 + 缩略图目录哈希隔离 + TOCTOU 防护"></a>1. 五元组指纹 + 缩略图目录哈希隔离 + TOCTOU 防护</h3><p>由于 U 盘可能会拔下来换另一张盘、或者在电脑上覆盖写入同名文件，只靠文件名或秒级修改时间 <code>mtime</code> 很容易判断失误。因此缓存 key 采用规范化路径，缓存值绑定的指纹采用 <code>stat</code> 五元组：</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">fingerprint = (</span><br><span class="line">    stat.st_dev,       <span class="comment"># 设备号（识别是否更换了存储设备）</span></span><br><span class="line">    stat.st_ino,       <span class="comment"># inode 号（识别是否替换了文件实体）</span></span><br><span class="line">    stat.st_size,      <span class="comment"># 文件大小</span></span><br><span class="line">    stat.st_mtime_ns,  <span class="comment"># 纳秒级内容修改时间</span></span><br><span class="line">    stat.st_ctime_ns,  <span class="comment"># 纳秒级元数据变更时间</span></span><br><span class="line">)</span><br></pre></td></tr></table></figure></div>
+
+<p>围绕这份缓存还有三道防线：</p>
+<ul>
+<li><strong>防缩略图路径覆盖</strong>：按 <code>sha256(file_path + repr(fingerprint))</code> 生成独立的缩略图子目录 <code>/tmp/usb_thumbs/&lt;hash&gt;/</code>，彻底隔离不同目录同名文件与新旧版本文件。</li>
+<li><strong>防 <code>/tmp</code> 被外部清理</strong>：命中内存缓存时，顺带校验记录里的每张缩略图是否依然存在于磁盘上，若缺失则自动失效并重新提取。</li>
+<li><strong>防 TOCTOU（检查时与使用时状态不一致）</strong>：子进程解析完成后，主进程会再次读取文件 <code>stat</code>，只有当前指纹仍等于解析前指纹时才写入内存缓存；同时返回与写入缓存均使用 <code>deepcopy</code>，防止单次请求附带的路径字段污染缓存字典。</li>
+</ul>
+<h3 id="2-用-WeakValueDictionary-做无泄漏的路径锁去重"><a href="#2-用-WeakValueDictionary-做无泄漏的路径锁去重" class="headerlink" title="2. 用 WeakValueDictionary 做无泄漏的路径锁去重"></a>2. 用 <code>WeakValueDictionary</code> 做无泄漏的路径锁去重</h3><p>当并发请求同时扫到同一个文件时，每个文件路径对应一把 <code>asyncio.Lock</code>。后到的请求在锁外排队；一旦前一个请求解析完毕写入缓存并释放锁，后到的请求拿到锁后只需重查一次内存缓存即可直接返回。</p>
+<p>这组路径锁存放在 <code>weakref.WeakValueDictionary</code> 中：</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">self</span>.usb_metadata_locks: WeakValueDictionary[<span class="built_in">str</span>, asyncio.Lock] = WeakValueDictionary()</span><br></pre></td></tr></table></figure></div>
+
+<p>只要针对某个文件的并发请求全部返回、没有协程再持有该锁的强引用，锁对象就会被 Python 垃圾回收自动清理，哪怕设备长期运行扫描过成千上万个 U 盘文件，锁映射表也不会无限膨胀导致内存泄漏。</p>
+<h3 id="3-Semaphore-背压-asyncio-shield-保护后台状态"><a href="#3-Semaphore-背压-asyncio-shield-保护后台状态" class="headerlink" title="3. Semaphore 背压 + asyncio.shield 保护后台状态"></a>3. <code>Semaphore</code> 背压 + <code>asyncio.shield</code> 保护后台状态</h3><ul>
+<li>全局使用 <code>asyncio.Semaphore(4)</code> 限制同时进入解析环节的任务数，避免并发风暴拖垮嵌入式设备的 CPU 与内存。</li>
+<li>将实际解析逻辑包装成独立的 <code>Task</code> 后用 <code>asyncio.wait_for(asyncio.shield(job), timeout)</code> 等待：这样即便客户端因为翻页太快取消了 HTTP 请求，后台正在跑的解析任务也不会被半路取消撕裂，而是继续安稳完成缓存回写并正确释放信号量与路径锁。</li>
+</ul>
+<h3 id="4-目录遍历异步化与-scandir-加速"><a href="#4-目录遍历异步化与-scandir-加速" class="headerlink" title="4. 目录遍历异步化与 scandir 加速"></a>4. 目录遍历异步化与 <code>scandir</code> 加速</h3><p>在读取 U 盘目录列表时：</p>
+<ul>
+<li>把 <code>root == &quot;usb&quot;</code> 的目录遍历整体放进线程池（<code>run_in_thread</code>），彻底解耦慢速 U 盘 I&#x2F;O 与 <code>asyncio</code> 事件循环；</li>
+<li>用 <code>os.scandir</code> 取代 <code>os.listdir</code> + <code>os.path.isdir/isfile</code>，利用系统目录项直接区分文件与目录，减少重复系统调用；</li>
+<li>当请求带 <code>extended=true</code> 浏览目录时，直接在目录遍历循环中比对五元组指纹，把已经缓存好的元数据和缩略图合并进列表响应中——二次进入目录时，前端一次请求就能拿到完整元数据。</li>
+</ul>
+<hr>
+<h2 id="四、解析内核瘦身：对-1-MiB-文本“能不扫就不扫”"><a href="#四、解析内核瘦身：对-1-MiB-文本“能不扫就不扫”" class="headerlink" title="四、解析内核瘦身：对 1 MiB 文本“能不扫就不扫”"></a>四、解析内核瘦身：对 <code>1 MiB</code> 文本“能不扫就不扫”</h2><p>解决完调度与缓存之后，单次冷解析本身的 CPU 耗时也不能放过。分析发现，G-code 头部和尾部各自最多有 <code>1 MiB</code>（<code>1048576</code> 字节）的纯文本，而优化前很多逻辑都在拿正则直接硬扫这整块文本。</p>
+<p>本次对解析内核采取了四项“小改动、大收益”的优化：</p>
+<h3 id="1-窄化搜索窗口：跳出纯-G-code-运动行大海"><a href="#1-窄化搜索窗口：跳出纯-G-code-运动行大海" class="headerlink" title="1. 窄化搜索窗口：跳出纯 G-code 运动行大海"></a>1. 窄化搜索窗口：跳出纯 G-code 运动行大海</h3><p>PrusaSlicer &#x2F; SuperSlicer &#x2F; OrcaSlicer &#x2F; BambuStudio 等切片器有个共同特征：几乎所有 <code>key = value</code> 格式的切片参数（层高、线宽、耗材长度、重量、喷嘴直径、温度等近 20 个字段）都集中放在文件最末尾的注释块中。而在这之前的尾部 <code>1 MiB</code> 里，绝大部分都是 <code>G1 X... Y... E...</code> 运动指令。</p>
+<p>利用这一结构特征，我们在加载数据时直接定位尾部第一个 <code>=</code> 号，并回溯到它所在注释行的起始 <code>;</code>，截出尾部配置区 <code>footer_assignments</code>：</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">equals = footer_data.find(<span class="string">&quot;=&quot;</span>)</span><br><span class="line"><span class="variable language_">self</span>.footer_assignments = <span class="string">&quot;&quot;</span></span><br><span class="line"><span class="keyword">if</span> equals &gt;= <span class="number">0</span>:</span><br><span class="line">    start = <span class="built_in">max</span>(<span class="number">0</span>, footer_data.rfind(<span class="string">&quot;;&quot;</span>, <span class="number">0</span>, equals))</span><br><span class="line">    <span class="variable language_">self</span>.footer_assignments = footer_data[start:]</span><br></pre></td></tr></table></figure></div>
+
+<p>这短短 5 行代码，让约 18 个参数解析方法不再需要扫过前面那近 <code>1 MiB</code> 的运动指令，扫描文本量直接下降一到两个数量级。（注：像 <code>parse_object_height</code>、<code>parse_estimated_time</code> 这类可能出现在配置块之前或不含 <code>=</code> 的字段，仍保留在完整的 <code>footer_data</code> 中搜索，确保语义完全等价。）</p>
+<p>同样的技巧也用在了自定义 JSON 注释（<code>MATERIAL_PRINT_DATA:</code>）的提取上：先用 C 层 <code>footer_data.find(&quot;MATERIAL_PRINT_DATA:&quot;)</code> 找到关键字，再回溯到上一个 <code>;</code> 的位置，直接把偏移量传给 <code>pattern.search(self.footer_data, start)</code>，零拷贝地跳过前面所有无关文本。</p>
+<h3 id="2-消除-1-MiB-字符串反转：parse-gcode-end-byte-快路径"><a href="#2-消除-1-MiB-字符串反转：parse-gcode-end-byte-快路径" class="headerlink" title="2. 消除 1 MiB 字符串反转：parse_gcode_end_byte 快路径"></a>2. 消除 <code>1 MiB</code> 字符串反转：<code>parse_gcode_end_byte</code> 快路径</h3><p>为了找到文件里最后一条有效 <code>G</code>&#x2F;<code>M</code> 指令的结束偏移，旧代码一直采用一个很“暴力”的写法：把整个 <code>footer_data</code> 反转拷贝一份（<code>footer_data[::-1]</code>）再跑正则。</p>
+<p>优化后改成“C 层反向定位 + 局部验证”的快路径：</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">parse_gcode_end_byte</span>(<span class="params">self</span>) -&gt; <span class="type">Optional</span>[<span class="built_in">int</span>]:</span><br><span class="line">    data = <span class="variable language_">self</span>.footer_data</span><br><span class="line">    last_command = <span class="built_in">max</span>(data.rfind(<span class="string">&quot;\nG&quot;</span>), data.rfind(<span class="string">&quot;\nM&quot;</span>))</span><br><span class="line">    <span class="keyword">if</span> last_command &lt; <span class="number">0</span>:</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">None</span></span><br><span class="line">    command = re.<span class="built_in">compile</span>(<span class="string">r&quot;\n[MG]\d+\s.*\n&quot;</span>).<span class="keyword">match</span>(data, last_command)</span><br><span class="line">    <span class="keyword">if</span> command <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span>:</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">self</span>.size - <span class="built_in">len</span>(data) + command.end()</span><br><span class="line">    <span class="comment"># 兜底：最后一行 \nG / \nM 可能恰好出现在多行注释负载或残缺行中</span></span><br><span class="line">    rev_data = <span class="variable language_">self</span>.footer_data[::-<span class="number">1</span>]</span><br><span class="line">    ...</span><br></pre></td></tr></table></figure></div>
+
+<p>在绝大多数正常 G-code 文件中，最后一次出现的 <code>\nG</code> 或 <code>\nM</code> 就是最后一条指令所在，一次 <code>rfind</code> + 单行位置上的 <code>.match()</code> 即可瞬间命中；只有极少数刚好落进特殊注释块或残缺行里的情况，才安全回退到原来的反转搜索。</p>
+<h3 id="3-前置子串预检：用-C-级-in-剪枝无用正则"><a href="#3-前置子串预检：用-C-级-in-剪枝无用正则" class="headerlink" title="3. 前置子串预检：用 C 级 in 剪枝无用正则"></a>3. 前置子串预检：用 C 级 <code>in</code> 剪枝无用正则</h3><p>在 Python 中，<code>substring in text</code> 的执行效率远高于正则表达式引擎的状态机扫描。因此，在高频识别入口加上子串预检，能直接跳过大量注定失败的正则：</p>
+<ul>
+<li><strong>切片器身份识别</strong>：PrusaSlicer 系列别名列表包含 8 种切片器，过去每解析一个其他切片器（或列表中排在后面的切片器）的文件，都要连续跑多次 <code>re.search</code>。现在遍历前先判断 <code>if name not in data: continue</code>；IdeaMaker 识别前也先判断 <code>if &quot;ideaMaker&quot; not in data: return False</code>。</li>
+<li><strong>Cancel-Object 预处理器标记检查</strong>：检查头部是否包含固定标记字符串 <code>PPC_MARKER not in data</code>，未经过预处理的普通文件无需启动 <code>re.MULTILINE</code> 正则搜索。</li>
+</ul>
+<h3 id="4-用-cached-property-消灭重复-JSON-解析"><a href="#4-用-cached-property-消灭重复-JSON-解析" class="headerlink" title="4. 用 @cached_property 消灭重复 JSON 解析"></a>4. 用 <code>@cached_property</code> 消灭重复 JSON 解析</h3><p>有些切片器（例如 AuraSlicer &#x2F; Rocket Slicer）会把耗材长度、耗材重量、耗材名称、预计耗时、总层数、层高、双喷嘴直径、模型高度、包围盒等十余个字段，打包放进尾部同一行 <code>; PRINTINFO: &#123;...&#125;</code> JSON 注释中，把各挤出机材料类型放进 <code>; MATERIAL_PRINT_DATA: [...]</code> 中。</p>
+<p>优化前，由于每个 <code>parse_*</code> 方法各自调用一次内部解析函数，同一个文件每提取一遍元数据，仅 <code>PRINTINFO</code> 就要在 <code>1 MiB</code> 文本上重复跑 <strong>16 次</strong>正则匹配与 <code>json.loads()</code>，<code>MATERIAL_PRINT_DATA</code> 也要重复跑 <strong>3 次</strong>。</p>
+<p>改用 Python 标准库的 <code>@cached_property</code> 缓存解析结果，并在每次 <code>set_data()</code> 重置数据时从 <code>self.__dict__</code> 中弹出旧缓存后，同一份 JSON 在单次文件解析周期内只会被搜索和反序列化<strong>恰好 1 次</strong>。</p>
+<hr>
+<h2 id="五、总结：一次自顶向下的调优方法论"><a href="#五、总结：一次自顶向下的调优方法论" class="headerlink" title="五、总结：一次自顶向下的调优方法论"></a>五、总结：一次自顶向下的调优方法论</h2><p>把这次改动抽象成可复用的性能优化思路，其实可以概括为按杠杆率从高到低依次推进的三步：</p>
+<ol>
+<li><strong>先砍最大的固定架构成本</strong>：把“单请求拉起一次子进程 + 写临时文件”升级为“<code>forkserver</code> 预加载 + 屏障预热的常驻进程池”，并兼顾不可序列化插件的冷路径降级。</li>
+<li><strong>再消除重复劳动与并发阻塞</strong>：用五元组 <code>stat</code> 指纹、独立哈希缩略图目录与 TOCTOU 二次校验保证缓存可靠；用 <code>WeakValueDictionary</code> 路径锁、<code>Semaphore</code> 和 <code>asyncio.shield</code> 协同并发；把慢速外设目录遍历移出事件循环并合并缓存结果。</li>
+<li><strong>最后打磨内核热路径</strong>：针对 <code>1 MiB</code> 大文本，通过结构定位缩小窗口、C 层 <code>find</code>&#x2F;<code>rfind</code>&#x2F;<code>in</code> 前置剪枝与快路径、<code>@cached_property</code> 复用中间结果，让单次解析本身也足够轻快。</li>
+</ol>
+<p>对于资源受限的嵌入式 Linux + Python 异步服务而言，这三层组合既守住了并发安全与冷启动体验，又无需把临时外设数据污染进本地持久化数据库。</p>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>标题:</strong> 如何优化 U 盘大体积 G-code 的并发解析</li>
+        <li><strong>作者:</strong> 枫</li>
+        <li><strong>创建于
+                :</strong> 2026-12-01 17:24:37</li>
+        
+            <li>
+                <strong>更新于
+                    :</strong> 2026-12-01 17:23:53
+            </li>
+        
+        <li>
+            <strong>链接:</strong> https://onlyna.github.io/klipper/usb-gcode-concurrent-parsing/
+        </li>
+        <li>
+            <strong>
+                版权声明:
+            </strong>
+            
+
+            
+                本文章采用 <a class="license" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0">CC BY-NC-SA 4.0</a> 进行许可。
+            
+        </li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/Klipper/">#Klipper</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/Moonraker/">#Moonraker</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/Python/">#Python</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/">#性能优化</a>&nbsp;
+			</li>
+			
+		</ul>
+		
+
+		
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/2026/11/30/klipper/bed-leveling-thermal-drift-model/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">热床调平：温漂模型原理与不同温度下的床面补偿</span>
+						<span class="post-nav-item">下一篇</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">目录</div>
+		<div class="page-title">如何优化 U 盘大体积 G-code 的并发解析</div>
+		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E8%AF%8A%E6%96%AD%E7%93%B6%E9%A2%88%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E6%89%AB%E4%B8%AA-U-%E7%9B%98%E8%BF%99%E4%B9%88%E6%85%A2%EF%BC%9F"><span class="nav-number">1.</span> <span class="nav-text">一、先诊断瓶颈：为什么扫个 U 盘这么慢？</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%9E%B6%E6%9E%84%E5%B1%82%E9%9D%A2%EF%BC%9A%E2%80%9C%E6%AF%8F%E4%B8%AA%E6%96%87%E4%BB%B6%E8%B5%B7%E4%B8%80%E6%AC%A1-Python-%E5%AD%90%E8%BF%9B%E7%A8%8B%E2%80%9D"><span class="nav-number">1.1.</span> <span class="nav-text">1. 架构层面：“每个文件起一次 Python 子进程”</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-I-O-%E4%B8%8E%E5%B9%B6%E5%8F%91%E5%B1%82%E9%9D%A2%EF%BC%9A%E6%97%A0%E7%BC%93%E5%AD%98%E3%80%81%E6%97%A0%E5%8E%BB%E9%87%8D%E3%80%81%E4%B8%BB%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E6%89%AB%E7%9B%98"><span class="nav-number">1.2.</span> <span class="nav-text">2. I&#x2F;O 与并发层面：无缓存、无去重、主线程同步扫盘</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E8%A7%A3%E6%9E%90%E5%86%85%E6%A0%B8%E5%B1%82%E9%9D%A2%EF%BC%9A%E5%AF%B9%E7%9D%80-1-MiB-%E6%96%87%E6%9C%AC%E5%8F%8D%E5%A4%8D%E8%B7%91%E5%85%A8%E9%87%8F%E6%AD%A3%E5%88%99"><span class="nav-number">1.3.</span> <span class="nav-text">3. 解析内核层面：对着 1 MiB 文本反复跑全量正则</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E8%BF%9B%E7%A8%8B%E6%A8%A1%E5%9E%8B%E9%87%8D%E6%9E%84%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E9%80%89%E6%8B%A9-forkserver-%E9%A2%84%E7%83%AD%E6%B1%A0%EF%BC%9F"><span class="nav-number">2.</span> <span class="nav-text">二、进程模型重构：为什么选择 forkserver 预热池？</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%A8%A1%E5%9D%97%E9%A2%84%E5%8A%A0%E8%BD%BD-%E5%B1%8F%E9%9A%9C%E9%A2%84%E7%83%AD"><span class="nav-number">2.1.</span> <span class="nav-text">1. 模块预加载 + 屏障预热</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E5%BA%8F%E5%88%97%E5%8C%96%E5%85%BC%E5%AE%B9%E6%80%A7%E6%8E%A2%E6%B5%8B%E4%B8%8E%E2%80%9C%E5%86%B7%E8%B7%AF%E5%BE%84%E4%B8%8D%E5%B9%B2%E7%AD%89%E2%80%9D"><span class="nav-number">2.2.</span> <span class="nav-text">2. 序列化兼容性探测与“冷路径不干等”</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%BC%93%E5%AD%98%E4%BD%93%E7%B3%BB%EF%BC%9A%E6%97%A2%E8%A6%81%E5%BF%AB%EF%BC%8C%E6%9B%B4%E8%A6%81%E7%A8%B3"><span class="nav-number">3.</span> <span class="nav-text">三、并发控制与缓存体系：既要快，更要稳</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E4%BA%94%E5%85%83%E7%BB%84%E6%8C%87%E7%BA%B9-%E7%BC%A9%E7%95%A5%E5%9B%BE%E7%9B%AE%E5%BD%95%E5%93%88%E5%B8%8C%E9%9A%94%E7%A6%BB-TOCTOU-%E9%98%B2%E6%8A%A4"><span class="nav-number">3.1.</span> <span class="nav-text">1. 五元组指纹 + 缩略图目录哈希隔离 + TOCTOU 防护</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E7%94%A8-WeakValueDictionary-%E5%81%9A%E6%97%A0%E6%B3%84%E6%BC%8F%E7%9A%84%E8%B7%AF%E5%BE%84%E9%94%81%E5%8E%BB%E9%87%8D"><span class="nav-number">3.2.</span> <span class="nav-text">2. 用 WeakValueDictionary 做无泄漏的路径锁去重</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-Semaphore-%E8%83%8C%E5%8E%8B-asyncio-shield-%E4%BF%9D%E6%8A%A4%E5%90%8E%E5%8F%B0%E7%8A%B6%E6%80%81"><span class="nav-number">3.3.</span> <span class="nav-text">3. Semaphore 背压 + asyncio.shield 保护后台状态</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E7%9B%AE%E5%BD%95%E9%81%8D%E5%8E%86%E5%BC%82%E6%AD%A5%E5%8C%96%E4%B8%8E-scandir-%E5%8A%A0%E9%80%9F"><span class="nav-number">3.4.</span> <span class="nav-text">4. 目录遍历异步化与 scandir 加速</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E8%A7%A3%E6%9E%90%E5%86%85%E6%A0%B8%E7%98%A6%E8%BA%AB%EF%BC%9A%E5%AF%B9-1-MiB-%E6%96%87%E6%9C%AC%E2%80%9C%E8%83%BD%E4%B8%8D%E6%89%AB%E5%B0%B1%E4%B8%8D%E6%89%AB%E2%80%9D"><span class="nav-number">4.</span> <span class="nav-text">四、解析内核瘦身：对 1 MiB 文本“能不扫就不扫”</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E7%AA%84%E5%8C%96%E6%90%9C%E7%B4%A2%E7%AA%97%E5%8F%A3%EF%BC%9A%E8%B7%B3%E5%87%BA%E7%BA%AF-G-code-%E8%BF%90%E5%8A%A8%E8%A1%8C%E5%A4%A7%E6%B5%B7"><span class="nav-number">4.1.</span> <span class="nav-text">1. 窄化搜索窗口：跳出纯 G-code 运动行大海</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E6%B6%88%E9%99%A4-1-MiB-%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%8F%8D%E8%BD%AC%EF%BC%9Aparse-gcode-end-byte-%E5%BF%AB%E8%B7%AF%E5%BE%84"><span class="nav-number">4.2.</span> <span class="nav-text">2. 消除 1 MiB 字符串反转：parse_gcode_end_byte 快路径</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E5%89%8D%E7%BD%AE%E5%AD%90%E4%B8%B2%E9%A2%84%E6%A3%80%EF%BC%9A%E7%94%A8-C-%E7%BA%A7-in-%E5%89%AA%E6%9E%9D%E6%97%A0%E7%94%A8%E6%AD%A3%E5%88%99"><span class="nav-number">4.3.</span> <span class="nav-text">3. 前置子串预检：用 C 级 in 剪枝无用正则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E7%94%A8-cached-property-%E6%B6%88%E7%81%AD%E9%87%8D%E5%A4%8D-JSON-%E8%A7%A3%E6%9E%90"><span class="nav-number">4.4.</span> <span class="nav-text">4. 用 @cached_property 消灭重复 JSON 解析</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E6%80%BB%E7%BB%93%EF%BC%9A%E4%B8%80%E6%AC%A1%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E7%9A%84%E8%B0%83%E4%BC%98%E6%96%B9%E6%B3%95%E8%AE%BA"><span class="nav-number">5.</span> <span class="nav-text">五、总结：一次自顶向下的调优方法论</span></a></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+        <div class="text-center">
+            &copy;
+            
+              <span>2022</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-heart fa-beat" style="--fa-animation-duration: 0.5s; color: #f54545"></i>&nbsp;&nbsp;<a href="/">枫</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        共撰写了 51 篇文章
+                    </span>
+                    
+                        <span>
+                            共 53.6k 字
+                        </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script data-swup-reload-script src="https://cn.vercount.one/js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">访问人数</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">总访问量</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">由 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a> 驱动</span>
+            <span class="text-sm lg:block">主题&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                博客已运行 <span class="odometer" id="runtime_days" ></span> 天 <span class="odometer" id="runtime_hours"></span> 小时 <span class="odometer" id="runtime_minutes"></span> 分钟 <span class="odometer" id="runtime_seconds"></span> 秒
+            </div>
+        
+        
+            <script data-swup-reload-script>
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+            
+                
+        
+                
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+		<li class="right-bottom-tools rss flex justify-center items-center">
+			<a class="flex justify-center items-center" href="/atom.xml" target="_blank">
+				<i class="fa-regular fa-rss"></i>
+			</a>
+		</li>
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="图片查看器">
+	<button class="image-viewer-close" type="button" aria-label="关闭">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="上一页">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="关闭">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="下一页">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+	<div class="search-pop-overlay">
+	<div class="popup search-popup">
+		<div class="search-header">
+			<span class="search-input-field-pre">
+				<i class="fa-solid fa-keyboard"></i>
+			</span>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="站内搜索您需要的内容..." spellcheck="false" type="search" class="search-input">
+			</div>
+			<span class="popup-btn-close">
+				<i class="fa-solid fa-times"></i>
+			</span>
+		</div>
+		<div id="search-result">
+			<div id="no-result">
+				<i class="fa-solid fa-spinner fa-spin-pulse fa-5x fa-fw"></i>
+			</div>
+		</div>
+	</div>
+</div>
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
+
+
+
+
+
+
+
+  
+<script src="/js/build/libs/Typed.min.js"></script>
+
+
+
+
+
+
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+    
+<script src="/js/build/libs/pangu.min.js"></script>
+
+
+
+	
+</body>
+
+</html>

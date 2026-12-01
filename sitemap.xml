@@ -56,6 +56,15 @@
   </url>
   
   <url>
+    <loc>https://onlyna.github.io/google8fb87b87424bf960.html</loc>
+    
+    <lastmod>2026-12-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://onlyna.github.io/everyday/qt-networkmanager-wifi-permission/</loc>
     
     <lastmod>2026-12-01</lastmod>
@@ -146,7 +155,7 @@
   </url>
   
   <url>
-    <loc>https://onlyna.github.io/google8fb87b87424bf960.html</loc>
+    <loc>https://onlyna.github.io/klipper/usb-gcode-concurrent-parsing/</loc>
     
     <lastmod>2026-12-01</lastmod>
     
@@ -191,42 +200,6 @@
   </url>
   
   <url>
-    <loc>https://onlyna.github.io/cplusplus/auto-type/</loc>
-    
-    <lastmod>2026-12-01</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://onlyna.github.io/cplusplus/class-member-init/</loc>
-    
-    <lastmod>2026-12-01</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://onlyna.github.io/cplusplus/for-range/</loc>
-    
-    <lastmod>2026-12-01</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://onlyna.github.io/cplusplus/lambda/</loc>
-    
-    <lastmod>2026-12-01</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://onlyna.github.io/cplusplus/shared_ptr/</loc>
     
     <lastmod>2026-12-01</lastmod>
@@ -255,6 +228,42 @@
   
   <url>
     <loc>https://onlyna.github.io/everyday/codeium/</loc>
+    
+    <lastmod>2026-12-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://onlyna.github.io/cplusplus/auto-type/</loc>
+    
+    <lastmod>2026-12-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://onlyna.github.io/cplusplus/class-member-init/</loc>
+    
+    <lastmod>2026-12-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://onlyna.github.io/cplusplus/for-range/</loc>
+    
+    <lastmod>2026-12-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://onlyna.github.io/cplusplus/lambda/</loc>
     
     <lastmod>2026-12-01</lastmod>
     
@@ -799,6 +808,13 @@
   
   <url>
     <loc>https://onlyna.github.io/tags/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://onlyna.github.io/tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
