@@ -594,7 +594,7 @@
         <div class="label text-third-text-color text-sm">分类</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">51</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">52</div>
         <div class="label text-third-text-color text-sm">文章</div>
     </a>
 </div>
@@ -633,7 +633,7 @@
         <div class="label text-third-text-color text-sm">分类</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">51</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">52</div>
         <div class="label text-third-text-color text-sm">文章</div>
     </a>
 </div>
@@ -699,6 +699,105 @@
 			<div class="main-content">
 				<div class="home-content-container">
     <ul class="home-article-list">
+        
+            <li class="home-article-item">
+
+                
+
+                
+                    
+                
+
+                
+                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
+                        <a href="/klipper/moonraker-klippy-ipc/">
+                            <img loading="lazy" src="/images/klipper/moonraker-klippy-ipc.png" alt="Moonraker 与 Klippy 的进程间通信机制解析" class="w-full h-full object-cover dark:brightness-75 transition-all" />
+                        </a>
+                    </div>
+                
+                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
+                    <h3 class="home-article-title">
+                        <a href="/klipper/moonraker-klippy-ipc/">
+                            Moonraker 与 Klippy 的进程间通信机制解析
+                        </a>
+                    </h3>
+
+                    <div class="home-article-content markdown-body">
+                        
+                            
+                            1. 分层架构与进程边界在典型的 Klipper 生态部署中，上位机（Linux SBC）通常同时运行三个核心角色：前端界面（Mainsail &#x2F; Fluidd &#x2F; KlipperScreen）、API 网关服务（Moonraker）以及打印核心进程（Klippy）。
+各层职责划分如下：
+
+
+
+层级
+进程 &#x2F; 组件
+核心职责
+对外通信方式
+
+
+
+表现层
+Main...
+                        
+                    </div>
+
+                    <div class="home-article-meta-info-container">
+    <div class="home-article-meta-info">
+        <span><i class="fa-solid fa-calendars"></i>&nbsp;
+            <span class="home-article-date" data-date="Sun Dec 14 2025 21:30:00 GMT+0800">
+                
+                    2025-12-14
+                
+            </span>
+        </span>
+        
+            <span class="home-article-category">
+                <i class="fa-solid fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/Klipper/">Klipper</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+        
+        
+            <span class="home-article-tag">
+                <i class="fa-solid fa-tags"></i>&nbsp;
+                <ul>
+                    
+                        <li>
+                            
+                            <a href="/tags/Klipper/">Klipper</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/Moonraker/">Moonraker</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/Tornado/">Tornado</a>&nbsp;
+                        </li>
+                    
+                </ul>
+            </span>
+        
+    </div>
+
+    <a href="/klipper/moonraker-klippy-ipc/">阅读全文<span class="seo-reader-text">Moonraker 与 Klippy 的进程间通信机制解析</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
+</div>
+
+                </div>
+            </li>
         
             <li class="home-article-item">
 
@@ -1459,88 +1558,6 @@ std::make_from_tuple 可以理解成 std::apply 的“构造版本”。它会�
                 </div>
             </li>
         
-            <li class="home-article-item">
-
-                
-
-                
-                    
-                
-
-                
-                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
-                        <a href="/cplusplus/apply/">
-                            <img loading="lazy" src="/images/cpp/apply.webp" alt="C++ 17 std::apply" class="w-full h-full object-cover dark:brightness-75 transition-all" />
-                        </a>
-                    </div>
-                
-                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
-                    <h3 class="home-article-title">
-                        <a href="/cplusplus/apply/">
-                            C++ 17 std::apply
-                        </a>
-                    </h3>
-
-                    <div class="home-article-content markdown-body">
-                        
-                            
-                            C++ 17 std::apply
-std::apply 的作用可以概括成一句话：把 tuple 里的元素拆开，作为函数参数传进去。它是 tuple、可调用对象和模板工具之间的一座桥。
-
-1. 为什么需要 std::apply？假设你有一个函数：
-1234int add(int a, int b, int c)&#123;    return a + b + c;&#125;
-
-同时你手里拿...
-                        
-                    </div>
-
-                    <div class="home-article-meta-info-container">
-    <div class="home-article-meta-info">
-        <span><i class="fa-solid fa-calendars"></i>&nbsp;
-            <span class="home-article-date" data-date="Mon Jan 06 2025 10:42:00 GMT+0800">
-                
-                    2025-01-06
-                
-            </span>
-        </span>
-        
-            <span class="home-article-category">
-                <i class="fa-solid fa-folders"></i>&nbsp;
-            <ul>
-                
-                
-                    
-                        
-                        <li>
-                            <a href="/categories/C/">C++</a>&nbsp;
-                        </li>
-                    
-                    
-                
-            </ul>
-        </span>
-        
-        
-            <span class="home-article-tag">
-                <i class="fa-solid fa-tags"></i>&nbsp;
-                <ul>
-                    
-                        <li>
-                            
-                            <a href="/tags/C-17/">C++ 17</a>&nbsp;
-                        </li>
-                    
-                </ul>
-            </span>
-        
-    </div>
-
-    <a href="/cplusplus/apply/">阅读全文<span class="seo-reader-text">C++ 17 std::apply</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
-</div>
-
-                </div>
-            </li>
-        
     </ul>
 
     <div class="home-paginator px-7 py-5">
@@ -1571,11 +1588,11 @@ std::apply 的作用可以概括成一句话：把 tuple 里的元素拆开，�
                 
                 <p class="post-count space-x-0.5">
                     <span>
-                        共撰写了 51 篇文章
+                        共撰写了 52 篇文章
                     </span>
                     
                         <span>
-                            共 53.6k 字
+                            共 55.1k 字
                         </span>
                     
                 </p>

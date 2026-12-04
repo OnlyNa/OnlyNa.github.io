@@ -594,7 +594,7 @@
         <div class="label text-third-text-color text-sm">分类</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">51</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">52</div>
         <div class="label text-third-text-color text-sm">文章</div>
     </a>
 </div>
@@ -633,7 +633,7 @@
         <div class="label text-third-text-color text-sm">分类</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">51</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">52</div>
         <div class="label text-third-text-color text-sm">文章</div>
     </a>
 </div>
@@ -699,6 +699,85 @@
 			<div class="main-content">
 				<div class="home-content-container">
     <ul class="home-article-list">
+        
+            <li class="home-article-item">
+
+                
+
+                
+                    
+                
+
+                
+                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
+                        <a href="/cplusplus/class_template_argument_deduction/">
+                            <img loading="lazy" src="/images/cpp/class-template-argument-deduction.webp" alt="C++17 类模板参数推导" class="w-full h-full object-cover dark:brightness-75 transition-all" />
+                        </a>
+                    </div>
+                
+                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
+                    <h3 class="home-article-title">
+                        <a href="/cplusplus/class_template_argument_deduction/">
+                            C++17 类模板参数推导
+                        </a>
+                    </h3>
+
+                    <div class="home-article-content markdown-body">
+                        
+                            
+                            C++17 类模板参数推导
+C++17 引入了类模板参数推导（Class Template Argument Deduction，简称 CTAD）这一特性。它的作用很直接：当我们构造一个类模板对象时，编译器可以根据构造函数的参数自动推导模板参数类型，这样很多场景下就不用再手写 &lt;T&gt; 了。
+
+1. 为什么会有类模板参数推导？在 C++17 之前，函数模板可以自动推导类型，但类模板...
+                        
+                    </div>
+
+                    <div class="home-article-meta-info-container">
+    <div class="home-article-meta-info">
+        <span><i class="fa-solid fa-calendars"></i>&nbsp;
+            <span class="home-article-date" data-date="Mon Aug 05 2024 14:07:49 GMT+0800">
+                
+                    2024-08-05
+                
+            </span>
+        </span>
+        
+            <span class="home-article-category">
+                <i class="fa-solid fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/C/">C++</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+        
+        
+            <span class="home-article-tag">
+                <i class="fa-solid fa-tags"></i>&nbsp;
+                <ul>
+                    
+                        <li>
+                            
+                            <a href="/tags/C-17/">C++ 17</a>&nbsp;
+                        </li>
+                    
+                </ul>
+            </span>
+        
+    </div>
+
+    <a href="/cplusplus/class_template_argument_deduction/">阅读全文<span class="seo-reader-text">C++17 类模板参数推导</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
+</div>
+
+                </div>
+            </li>
         
             <li class="home-article-item">
 
@@ -1428,88 +1507,6 @@ C++11 的 using 在很多人眼里只是 typedef 的新写法，但它真正的�
                 </div>
             </li>
         
-            <li class="home-article-item">
-
-                
-
-                
-                    
-                
-
-                
-                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
-                        <a href="/cplusplus/nullptr/">
-                            <img loading="lazy" src="/images/cpp/nullptr.webp" alt="nullptr空指针" class="w-full h-full object-cover dark:brightness-75 transition-all" />
-                        </a>
-                    </div>
-                
-                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
-                    <h3 class="home-article-title">
-                        <a href="/cplusplus/nullptr/">
-                            nullptr空指针
-                        </a>
-                    </h3>
-
-                    <div class="home-article-content markdown-body">
-                        
-                            
-                            nullptr空指针
-C++11 引入的 nullptr，本质上是为了替代老写法里的 NULL 和 0。它解决的核心问题不是“能不能表示空指针”，而是“能不能明确、无歧义地表示空指针”。
-
-1. 老问题出在哪里？在旧代码里，空指针经常这样写：
-12int* p = NULL;int* q = 0;
-
-这在很多情况下能工作，但 NULL 本质上往往只是一个整数常量宏。一旦遇到函数重载，问题就会...
-                        
-                    </div>
-
-                    <div class="home-article-meta-info-container">
-    <div class="home-article-meta-info">
-        <span><i class="fa-solid fa-calendars"></i>&nbsp;
-            <span class="home-article-date" data-date="Mon Apr 15 2024 12:06:00 GMT+0800">
-                
-                    2024-04-15
-                
-            </span>
-        </span>
-        
-            <span class="home-article-category">
-                <i class="fa-solid fa-folders"></i>&nbsp;
-            <ul>
-                
-                
-                    
-                        
-                        <li>
-                            <a href="/categories/C/">C++</a>&nbsp;
-                        </li>
-                    
-                    
-                
-            </ul>
-        </span>
-        
-        
-            <span class="home-article-tag">
-                <i class="fa-solid fa-tags"></i>&nbsp;
-                <ul>
-                    
-                        <li>
-                            
-                            <a href="/tags/C-11/">C++ 11</a>&nbsp;
-                        </li>
-                    
-                </ul>
-            </span>
-        
-    </div>
-
-    <a href="/cplusplus/nullptr/">阅读全文<span class="seo-reader-text">nullptr空指针</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
-</div>
-
-                </div>
-            </li>
-        
     </ul>
 
     <div class="home-paginator px-7 py-5">
@@ -1540,11 +1537,11 @@ C++11 引入的 nullptr，本质上是为了替代老写法里的 NULL 和 0。�
                 
                 <p class="post-count space-x-0.5">
                     <span>
-                        共撰写了 51 篇文章
+                        共撰写了 52 篇文章
                     </span>
                     
                         <span>
-                            共 53.6k 字
+                            共 55.1k 字
                         </span>
                     
                 </p>

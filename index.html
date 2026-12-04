@@ -702,7 +702,7 @@
         <div class="label text-third-text-color text-sm">分类</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">51</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">52</div>
         <div class="label text-third-text-color text-sm">文章</div>
     </a>
 </div>
@@ -741,7 +741,7 @@
         <div class="label text-third-text-color text-sm">分类</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">51</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">52</div>
         <div class="label text-third-text-color text-sm">文章</div>
     </a>
 </div>
@@ -807,6 +807,94 @@
 			<div class="main-content">
 				<div class="home-content-container">
     <ul class="home-article-list">
+        
+            <li class="home-article-item">
+
+                
+
+                
+                    
+                
+
+                
+                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
+                        <a href="/2026/12/04/klipper/klipper-operation-cancel-gcode-lock/">
+                            <img loading="lazy" src="/images/klipper/klipper-operation-cancel-gcode-lock.png" alt="Klipper 软取消：如何取消占住 G-code 锁的长流程" class="w-full h-full object-cover dark:brightness-75 transition-all" />
+                        </a>
+                    </div>
+                
+                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
+                    <h3 class="home-article-title">
+                        <a href="/2026/12/04/klipper/klipper-operation-cancel-gcode-lock/">
+                            Klipper 软取消：如何取消占住 G-code 锁的长流程
+                        </a>
+                    </h3>
+
+                    <div class="home-article-content markdown-body">
+                        
+                            
+                            Klipper 软取消：如何取消占住 G-code 锁的长流程打印机正在等待热床升温，用户点了取消，界面却一直在等。
+这类问题可能发生在取消请求已经到达主机之后：预热宏仍持有 G-code 锁，而负责停下它的命令也在等同一把锁。即便界面立刻收到网络确认，作业也还在继续。
+软取消解决的就是这类占住 G-code 锁的长流程如何被取消的问题。预热和校准只是最常见的两个例子，凡是会长时间等待、或连...
+                        
+                    </div>
+
+                    <div class="home-article-meta-info-container">
+    <div class="home-article-meta-info">
+        <span><i class="fa-solid fa-calendars"></i>&nbsp;
+            <span class="home-article-date" data-date="Fri Dec 04 2026 17:34:23 GMT+0800">
+                
+                    2026-12-04
+                
+            </span>
+        </span>
+        
+            <span class="home-article-category">
+                <i class="fa-solid fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/Klipper/">Klipper</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+        
+        
+            <span class="home-article-tag">
+                <i class="fa-solid fa-tags"></i>&nbsp;
+                <ul>
+                    
+                        <li>
+                            
+                            <a href="/tags/Klipper/">Klipper</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/G-code/">G-code</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/Moonraker/">Moonraker</a>&nbsp;
+                        </li>
+                    
+                </ul>
+            </span>
+        
+    </div>
+
+    <a href="/2026/12/04/klipper/klipper-operation-cancel-gcode-lock/">阅读全文<span class="seo-reader-text">Klipper 软取消：如何取消占住 G-code 锁的长流程</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
+</div>
+
+                </div>
+            </li>
         
             <li class="home-article-item">
 
@@ -1665,105 +1753,6 @@ HTTP REST
                 </div>
             </li>
         
-            <li class="home-article-item">
-
-                
-
-                
-                    
-                
-
-                
-                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
-                        <a href="/klipper/moonraker-klippy-ipc/">
-                            <img loading="lazy" src="/images/klipper/moonraker-klippy-ipc.png" alt="Moonraker 与 Klippy 的进程间通信机制解析" class="w-full h-full object-cover dark:brightness-75 transition-all" />
-                        </a>
-                    </div>
-                
-                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
-                    <h3 class="home-article-title">
-                        <a href="/klipper/moonraker-klippy-ipc/">
-                            Moonraker 与 Klippy 的进程间通信机制解析
-                        </a>
-                    </h3>
-
-                    <div class="home-article-content markdown-body">
-                        
-                            
-                            1. 分层架构与进程边界在典型的 Klipper 生态部署中，上位机（Linux SBC）通常同时运行三个核心角色：前端界面（Mainsail &#x2F; Fluidd &#x2F; KlipperScreen）、API 网关服务（Moonraker）以及打印核心进程（Klippy）。
-各层职责划分如下：
-
-
-
-层级
-进程 &#x2F; 组件
-核心职责
-对外通信方式
-
-
-
-表现层
-Main...
-                        
-                    </div>
-
-                    <div class="home-article-meta-info-container">
-    <div class="home-article-meta-info">
-        <span><i class="fa-solid fa-calendars"></i>&nbsp;
-            <span class="home-article-date" data-date="Sun Dec 14 2025 21:30:00 GMT+0800">
-                
-                    2025-12-14
-                
-            </span>
-        </span>
-        
-            <span class="home-article-category">
-                <i class="fa-solid fa-folders"></i>&nbsp;
-            <ul>
-                
-                
-                    
-                        
-                        <li>
-                            <a href="/categories/Klipper/">Klipper</a>&nbsp;
-                        </li>
-                    
-                    
-                
-            </ul>
-        </span>
-        
-        
-            <span class="home-article-tag">
-                <i class="fa-solid fa-tags"></i>&nbsp;
-                <ul>
-                    
-                        <li>
-                            
-                            <a href="/tags/Klipper/">Klipper</a>&nbsp;
-                        </li>
-                    
-                        <li>
-                            | 
-                            <a href="/tags/Moonraker/">Moonraker</a>&nbsp;
-                        </li>
-                    
-                        <li>
-                            | 
-                            <a href="/tags/Tornado/">Tornado</a>&nbsp;
-                        </li>
-                    
-                </ul>
-            </span>
-        
-    </div>
-
-    <a href="/klipper/moonraker-klippy-ipc/">阅读全文<span class="seo-reader-text">Moonraker 与 Klippy 的进程间通信机制解析</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
-</div>
-
-                </div>
-            </li>
-        
     </ul>
 
     <div class="home-paginator px-7 py-5">
@@ -1794,11 +1783,11 @@ Main...
                 
                 <p class="post-count space-x-0.5">
                     <span>
-                        共撰写了 51 篇文章
+                        共撰写了 52 篇文章
                     </span>
                     
                         <span>
-                            共 53.6k 字
+                            共 55.1k 字
                         </span>
                     
                 </p>
