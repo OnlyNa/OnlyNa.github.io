@@ -590,11 +590,11 @@
         <div class="label text-third-text-color text-sm">标签</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">6</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">7</div>
         <div class="label text-third-text-color text-sm">分类</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">52</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">53</div>
         <div class="label text-third-text-color text-sm">文章</div>
     </a>
 </div>
@@ -629,11 +629,11 @@
         <div class="label text-third-text-color text-sm">标签</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">6</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">7</div>
         <div class="label text-third-text-color text-sm">分类</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">52</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">53</div>
         <div class="label text-third-text-color text-sm">文章</div>
     </a>
 </div>
@@ -699,6 +699,95 @@
 			<div class="main-content">
 				<div class="home-content-container">
     <ul class="home-article-list">
+        
+            <li class="home-article-item">
+
+                
+
+                
+                    
+                
+
+                
+                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
+                        <a href="/klipper/klipper-jinja2-macro-engineering/">
+                            <img loading="lazy" src="/images/klipper/klipper-jinja2-macro-engineering.png" alt="Klipper 宏系统（Jinja2）执行模型与 printer.cfg 工程化实践" class="w-full h-full object-cover dark:brightness-75 transition-all" />
+                        </a>
+                    </div>
+                
+                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
+                    <h3 class="home-article-title">
+                        <a href="/klipper/klipper-jinja2-macro-engineering/">
+                            Klipper 宏系统（Jinja2）执行模型与 printer.cfg 工程化实践
+                        </a>
+                    </h3>
+
+                    <div class="home-article-content markdown-body">
+                        
+                            
+                            1. Jinja2 模板的求值时机与执行模型在 Klipper 中，[gcode_macro] 并非像常规编程语言那样逐行解释执行，而是分为两个严格解耦的阶段：
+
+模板渲染阶段：当宏被调用时，Klipper 首先将整个 gcode: 字段作为 Jinja2 模板一次性渲染为纯文本 G-code 序列。此时模板中引用的所有 printer.* 状态对象，均为宏开始执行那一刻的快照。
+指令执行阶...
+                        
+                    </div>
+
+                    <div class="home-article-meta-info-container">
+    <div class="home-article-meta-info">
+        <span><i class="fa-solid fa-calendars"></i>&nbsp;
+            <span class="home-article-date" data-date="Sat Feb 21 2026 15:20:00 GMT+0800">
+                
+                    2026-02-21
+                
+            </span>
+        </span>
+        
+            <span class="home-article-category">
+                <i class="fa-solid fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/Klipper/">Klipper</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+        
+        
+            <span class="home-article-tag">
+                <i class="fa-solid fa-tags"></i>&nbsp;
+                <ul>
+                    
+                        <li>
+                            
+                            <a href="/tags/Klipper/">Klipper</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/Jinja2/">Jinja2</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/G-code/">G-code</a>&nbsp;
+                        </li>
+                    
+                </ul>
+            </span>
+        
+    </div>
+
+    <a href="/klipper/klipper-jinja2-macro-engineering/">阅读全文<span class="seo-reader-text">Klipper 宏系统（Jinja2）执行模型与 printer.cfg 工程化实践</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
+</div>
+
+                </div>
+            </li>
         
             <li class="home-article-item">
 
@@ -1478,86 +1567,6 @@ std::as_const 的功能很简单：把一个对象转换成 const 引用。它�
                 </div>
             </li>
         
-            <li class="home-article-item">
-
-                
-
-                
-                    
-                
-
-                
-                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
-                        <a href="/cplusplus/make_from_tuple/">
-                            <img loading="lazy" src="/images/cpp/make-from-tuple.webp" alt="C++ 17 std::make_from_tuple" class="w-full h-full object-cover dark:brightness-75 transition-all" />
-                        </a>
-                    </div>
-                
-                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
-                    <h3 class="home-article-title">
-                        <a href="/cplusplus/make_from_tuple/">
-                            C++ 17 std::make_from_tuple
-                        </a>
-                    </h3>
-
-                    <div class="home-article-content markdown-body">
-                        
-                            
-                            C++ 17 std::make_from_tuple
-std::make_from_tuple 可以理解成 std::apply 的“构造版本”。它会把 tuple 中的元素拆开，然后用这些元素去构造一个目标对象。
-
-1. 先看一个问题假设有这样一个类：
-123456789class Person&#123;public:    Person(std::string n, int a) :...
-                        
-                    </div>
-
-                    <div class="home-article-meta-info-container">
-    <div class="home-article-meta-info">
-        <span><i class="fa-solid fa-calendars"></i>&nbsp;
-            <span class="home-article-date" data-date="Thu Jan 16 2025 11:20:00 GMT+0800">
-                
-                    2025-01-16
-                
-            </span>
-        </span>
-        
-            <span class="home-article-category">
-                <i class="fa-solid fa-folders"></i>&nbsp;
-            <ul>
-                
-                
-                    
-                        
-                        <li>
-                            <a href="/categories/C/">C++</a>&nbsp;
-                        </li>
-                    
-                    
-                
-            </ul>
-        </span>
-        
-        
-            <span class="home-article-tag">
-                <i class="fa-solid fa-tags"></i>&nbsp;
-                <ul>
-                    
-                        <li>
-                            
-                            <a href="/tags/C-17/">C++ 17</a>&nbsp;
-                        </li>
-                    
-                </ul>
-            </span>
-        
-    </div>
-
-    <a href="/cplusplus/make_from_tuple/">阅读全文<span class="seo-reader-text">C++ 17 std::make_from_tuple</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
-</div>
-
-                </div>
-            </li>
-        
     </ul>
 
     <div class="home-paginator px-7 py-5">
@@ -1588,11 +1597,11 @@ std::make_from_tuple 可以理解成 std::apply 的“构造版本”。它会�
                 
                 <p class="post-count space-x-0.5">
                     <span>
-                        共撰写了 52 篇文章
+                        共撰写了 53 篇文章
                     </span>
                     
                         <span>
-                            共 55.1k 字
+                            共 58.2k 字
                         </span>
                     
                 </p>

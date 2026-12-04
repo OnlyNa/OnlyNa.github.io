@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://onlyna.github.io/everyday/qt-networkmanager-wifi-permission/</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/2026/11/30/klipper/bed-leveling-thermal-drift-model/</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
     <loc>https://onlyna.github.io/klipper/klipper-jinja2-macro-engineering/</loc>
     <lastmod>2026-12-04</lastmod>
   </url>
@@ -14,6 +22,10 @@
   </url>
   <url>
     <loc>https://onlyna.github.io/klipper/moonraker-file-metadata-queue/</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/2026/12/03/klipper/moonraker-error-indexer/</loc>
     <lastmod>2026-12-04</lastmod>
   </url>
   <url>
@@ -38,14 +50,6 @@
   </url>
   <url>
     <loc>https://onlyna.github.io/klipper/usb-gcode-concurrent-parsing/</loc>
-    <lastmod>2026-12-04</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/everyday/qt-networkmanager-wifi-permission/</loc>
-    <lastmod>2026-12-04</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/2026/11/30/klipper/bed-leveling-thermal-drift-model/</loc>
     <lastmod>2026-12-04</lastmod>
   </url>
   <url>
