@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="C++,C++11,C++14,C++17,Vue3,JavaScript,Python,Django,FastAPI,Electron">
+    
+    
+    <meta name="author" content="枫">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    
+    
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://onlyna.github.io/klipper/printer-lan-mqtt-security-spake2-pairing/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="Jeffrey&#39;s Notes - C++、Qt、Python、Vue3 技术学习笔记与日常编码经验">
+<meta property="og:type" content="article">
+<meta property="og:title" content="3D 打印机局域网 MQTT 安全通信设计（上）：用 6 位 PIN 做 SPAKE2 配对">
+<meta property="og:url" content="https://onlyna.github.io/klipper/printer-lan-mqtt-security-spake2-pairing/index.html">
+<meta property="og:site_name" content="Jeffrey&#39;s Notes">
+<meta property="og:description" content="Jeffrey&#39;s Notes - C++、Qt、Python、Vue3 技术学习笔记与日常编码经验">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://onlyna.github.io/images/site/logo.png">
+<meta property="article:published_time" content="2026-12-16T15:31:47.000Z">
+<meta property="article:modified_time" content="2026-12-16T15:31:02.388Z">
+<meta property="article:author" content="枫">
+<meta property="article:tag" content="Moonraker">
+<meta property="article:tag" content="MQTT">
+<meta property="article:tag" content="Mosquitto">
+<meta property="article:tag" content="SPAKE2">
+<meta property="article:tag" content="局域网安全">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://onlyna.github.io/images/site/logo.png">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/images/site/favicon.ico" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/site/favicon.ico">
+    <meta name="theme-color" content="#425AEF">
+    <link rel="shortcut icon" href="/images/site/favicon.ico">
+    <!--- Page Info-->
+    
+    <title>
+        
+            3D 打印机局域网 MQTT 安全通信设计（上）：用 6 位 PIN 做 SPAKE2 配对 | Jeffrey&#39;s Notes
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    <script data-swup-reload-script>var _hmt = _hmt || []; (function() { var hm = document.createElement("script"); hm.src = "https://hm.baidu.com/hm.js?04778b0ec01413f4c939eb9e9c07c4a2"; var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(hm, s); })();</script>
+                
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"onlyna.github.io","root":"/","language":"zh-CN","path":"search.json"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.6,"image_border_radius":"14px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"3.2rem","h2":"2.4rem","h3":"1.9rem","h4":"1.6rem","h5":"1.4rem","h6":"1.3rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":true,"auto":false,"list":["C++ 工程师"]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"vs2015"},"font":{"enable":false,"family":null,"url":null}},"toc":{"enable":true,"max_depth":3,"number":true,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":true,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-light.webp","skip_dirs":[]}},"colors":{"primary":"#425AEF","secondary":null,"default_mode":"light"},"global":{"fonts":{"chinese":{"enable":false,"family":null,"url":null},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1000px","sidebar_width":"210px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":false,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/images/site/logo.png","description":"Jeffrey's Notes - C++、Qt、Python、Vue3 技术学习笔记与日常编码经验"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/wallhaven-wqery6-light.webp","dark":"/images/wallhaven-wqery6-dark.webp"},"title":"Jeffrey's Notes","subtitle":{"text":["慢一点，但别停下来"],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn"},"typing_speed":100,"backing_speed":80,"starting_delay":500,"backing_delay":1500,"loop":true,"smart_backspace":true},"text_color":{"light":"#fff","dark":"#d1d1b6"},"text_style":{"title_size":"2.8rem","subtitle_size":"1.5rem","line_height":1.2},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/OnlyNa"},{"icon":"fa-solid fa-at","url":"hjf0417@qq.com"},{"icon":"fa-solid fa-rss","url":"/atom.xml"},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":true},"aplayer":{"enable":false,"type":"fixed","audios":[{"name":null,"artist":null,"url":null,"cover":null,"lrc":null}]},"mermaid":{"enable":false,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#425AEF","right":"#367df7","transparency":35},"width":{"home":"1200px","pages":"1000px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"},"专栏":{"icon":"fa-regular fa-book","submenus":{"C++":"/cplusplus/","日常":"/everyday/"}},"文章":{"icon":"fa-regular fa-folder-open","submenus":{"归档":"/archives/","分类":"/categories/","标签":"/tags/"}},"关于":{"icon":"fa-regular fa-user","submenus":{"关于本人":"/about/","随便逛逛":"/random/"}}},"search":{"enable":true,"preload":false}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"info","announcement":"欢迎来看我的博客鸭~","show_on_mobile":true,"links":{"归档":{"path":"/archives/","icon":"fa-regular fa-archive"},"分类":{"path":"/categories/","icon":"fa-regular fa-folder"},"标签":{"path":"/tags/","icon":"fa-regular fa-tags"},"日常":{"path":"/everyday/","icon":"fa-regular fa-lightbulb"}}},"article_date_format":"YYYY-MM-DD","excerpt_length":200,"categories":{"enable":true,"limit":3},"tags":{"enable":true,"limit":3}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-heart fa-beat\" style=\"--fa-animation-duration: 0.5s; color: #f54545\"></i>","start":"2022/11/02 00:00:00","statistics":true,"customize":null,"icp":{"enable":false,"number":null,"url":null}},"footerStart":"2022/11/02 00:00:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"};
+    window.i18n = {"search":"站内搜索您需要的内容...","toc":"目录","prev":"上一页","next":"下一页","prev_posts":"上一篇","next_posts":"下一篇","page":"第 %d 页","recent_posts":"最新文章","share":"分享","powered_by":"由 %s 驱动","theme":"主题","rss_feed":"RSS Feed","category":"分类","categories":"分类","tag":"标签","tags":"标签","post":"文章","posts":"文章","tagcloud":"标签云","comment":"评论","comments":"评论","top":"置顶","sticky":"置顶","go-back-home":"回到首页","masonry_loading":"照片加载中...","image_viewer":"图片查看器","close":"关闭","exif":{"title":"EXIF","cards":{"camera":"相机","lens":"镜头","exposure":"曝光","other":"其他"},"fields":{"make":"品牌","model":"机型","date_taken":"拍摄时间","lens_model":"镜头","focal_length":"焦距","focus_mode":"对焦模式","shutter":"快门","aperture":"光圈","iso":"感光度","exposure_program":"曝光程序","exposure_compensation":"曝光补偿","metering_mode":"测光模式","flash":"闪光灯","white_balance":"白平衡","latitude":"纬度","longitude":"经度","altitude":"海拔"},"status":{"loading":"加载中...","no_exif":"无 EXIF 信息","library_missing":"EXIF 库未加载","image_source_missing":"图片地址不可用","unavailable":"EXIF 不可用（可能被 CORS 阻止或缺少元数据）","flag_unavailable":"EXIF 不可用"}},"home":"首页","archive":"归档","archives":"归档","about":"关于","links":"链接","link":"链接","friends":"友情链接","friend":"友情链接","timeline":"时间轴","shuoshuo":"说说","bookmarks":"书签","site_uv":"访问人数","site_pv":"总访问量","read_more":"阅读全文","wordcount":"字","min2read":"分钟","changelog":"更新日志","status":"状态","runtime":"博客已运行","days":"天","hours":"小时","minutes":"分钟","seconds":"秒","optimized_by":"并由 Evan 进行优化","rights":"版权所有","site_posts":"共撰写了 %s 篇文章","site_wordcount":"共 %s 字","copyright":{"title":"标题","author":"作者","link":"链接","create_time":"创建于","update_time":"更新于","license_title":"版权声明","license_content":"本文章采用 %s 进行许可。","all_rights_reserved":"版权所有 &#169 %s，禁止转载。","public_domain":"本文为公有领域作品，可自由转载、引用。"},"ago":{"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"},"create_time":"创建","update_time":"更新","expired":"这篇文章最后更新于 %s 天前，内容可能已经过时。"};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Jeffrey's Notes" type="application/atom+xml">
+</head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+                <a class="logo-image h-8 w-8 sm:w-10 sm:h-10 mr-3" href="/">
+                    <img src="/images/site/logo.png" class="w-full h-full rounded-xs">
+                </a>
+            
+            <a class="logo-title" href="/">
+                
+                Jeffrey&#39;s Notes
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/"
+                                        >
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    首页
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="has-dropdown"
+                                   href="#"
+                                        onClick=&#34;return false;&#34;>
+                                    <i class="fa-regular fa-book fa-fw"></i>
+                                    专栏
+                                    <i class="fa-solid fa-chevron-down fa-fw"></i>
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                                    <ul class="sub-menu">
+                                        
+                                            <li>
+                                                <a href="/cplusplus/">
+                                                    C++
+                                                </a>
+                                            </li>
+                                        
+                                            <li>
+                                                <a href="/everyday/">
+                                                    日常
+                                                </a>
+                                            </li>
+                                        
+                                    </ul>
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="has-dropdown"
+                                   href="#"
+                                        onClick=&#34;return false;&#34;>
+                                    <i class="fa-regular fa-folder-open fa-fw"></i>
+                                    文章
+                                    <i class="fa-solid fa-chevron-down fa-fw"></i>
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                                    <ul class="sub-menu">
+                                        
+                                            <li>
+                                                <a href="/archives/">
+                                                    归档
+                                                </a>
+                                            </li>
+                                        
+                                            <li>
+                                                <a href="/categories/">
+                                                    分类
+                                                </a>
+                                            </li>
+                                        
+                                            <li>
+                                                <a href="/tags/">
+                                                    标签
+                                                </a>
+                                            </li>
+                                        
+                                    </ul>
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="has-dropdown"
+                                   href="#"
+                                        onClick=&#34;return false;&#34;>
+                                    <i class="fa-regular fa-user fa-fw"></i>
+                                    关于
+                                    <i class="fa-solid fa-chevron-down fa-fw"></i>
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                                    <ul class="sub-menu">
+                                        
+                                            <li>
+                                                <a href="/about/">
+                                                    关于本人
+                                                </a>
+                                            </li>
+                                        
+                                            <li>
+                                                <a href="/random/">
+                                                    随便逛逛
+                                                </a>
+                                            </li>
+                                        
+                                    </ul>
+                                
+                            </li>
+                    
+                    
+                        <li class="navbar-item search search-popup-trigger">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </li>
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                    <div class="icon-item search search-popup-trigger"><i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                
+                <div class="icon-item navbar-bar">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/"
+                        >
+                            <span>
+                                首页
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item-sub text-base my-1.5 flex flex-col w-full">
+                        
+                        <div class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary cursor-pointer text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                             navbar-data-toggle="submenu-专栏"
+                        >
+                            <span>
+                                专栏
+                            </span>
+                            
+                                <i class="fa-solid fa-chevron-right fa-sm fa-fw transition-all"></i>
+                            
+                        </div>
+                        
+
+                        
+                            <div class="flex-col items-start px-2 py-2 hidden" data-target="submenu-专栏">
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/cplusplus/">C++</a>
+                                    </div>
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/everyday/">日常</a>
+                                    </div>
+                                
+                            </div>
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item-sub text-base my-1.5 flex flex-col w-full">
+                        
+                        <div class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary cursor-pointer text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                             navbar-data-toggle="submenu-文章"
+                        >
+                            <span>
+                                文章
+                            </span>
+                            
+                                <i class="fa-solid fa-chevron-right fa-sm fa-fw transition-all"></i>
+                            
+                        </div>
+                        
+
+                        
+                            <div class="flex-col items-start px-2 py-2 hidden" data-target="submenu-文章">
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/archives/">归档</a>
+                                    </div>
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/categories/">分类</a>
+                                    </div>
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/tags/">标签</a>
+                                    </div>
+                                
+                            </div>
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item-sub text-base my-1.5 flex flex-col w-full">
+                        
+                        <div class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary cursor-pointer text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                             navbar-data-toggle="submenu-关于"
+                        >
+                            <span>
+                                关于
+                            </span>
+                            
+                                <i class="fa-solid fa-chevron-right fa-sm fa-fw transition-all"></i>
+                            
+                        </div>
+                        
+
+                        
+                            <div class="flex-col items-start px-2 py-2 hidden" data-target="submenu-关于">
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/about/">关于本人</a>
+                                    </div>
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/random/">随便逛逛</a>
+                                    </div>
+                                
+                            </div>
+                        
+                    </li>
+            
+
+            
+            
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/archives/"
+                        >
+                            <span>归档</span>
+                            <i class="fa-regular fa-archive fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/categories/"
+                        >
+                            <span>分类</span>
+                            <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/tags/"
+                        >
+                            <span>标签</span>
+                            <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/everyday/"
+                        >
+                            <span>日常</span>
+                            <i class="fa-regular fa-lightbulb fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">43</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">7</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">55</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			
+			
+			<img src="/images/klipper/printer-lan-mqtt-security-spake2-pairing.png" alt="3D 打印机局域网 MQTT 安全通信设计（上）：用 6 位 PIN 做 SPAKE2 配对" class="w-full h-60 sm:h-72 md:h-80 object-cover sm:rounded-t-large dark:brightness-75" />
+			
+			<div class="w-full flex items-center absolute bottom-0 justify-start">
+				<h1 class="article-title-cover text-center mx-6 my-6 text-second-text-color bg-background-color-transparent px-4 py-3 text-3xl sm:text-4xl md:text-5xl font-semibold backdrop-blur-lg rounded-xl border border-border-color ">3D 打印机局域网 MQTT 安全通信设计（上）：用 6 位 PIN 做 SPAKE2 配对</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="https://bu.dusays.com/2023/04/27/64496e511b09c.jpg">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">枫</span>
+					
+					<span class="author-label ml-1.5 text-xs px-2 py-0.5 rounded-small text-third-text-color border border-shadow-color-1">C++ 工程师</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2026-12-16 23:31:47</span>
+        <span class="mobile">2026-12-16 23:31:47</span>
+        <span class="hover-info">创建</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-12-16 23:31:02</span>
+            <span class="mobile">2026-12-16 23:31:02</span>
+            <span class="hover-info">更新</span>
+        </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/Klipper/">Klipper</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/tags/Moonraker/">Moonraker</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/MQTT/">MQTT</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/Mosquitto/">Mosquitto</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/SPAKE2/">SPAKE2</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E5%B1%80%E5%9F%9F%E7%BD%91%E5%AE%89%E5%85%A8/">局域网安全</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+        <span class="article-wordcount article-meta-item">
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>3.4k 字</span>
+        </span>
+    
+    
+        <span class="article-min2read article-meta-item">
+            <i class="fa-regular fa-clock"></i>&nbsp;<span>12 分钟</span>
+        </span>
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<blockquote>
+<p>这是一套还在设计阶段的方案，目标场景是内置 Mosquitto 的 3D 打印机（Moonraker&#x2F;Klipper 控制栈）与手机 App 的局域网直连：不依赖云端、不自建 CA，以屏幕上的 6 位动态 PIN 为信任起点。方案尚未在真机上落地，文中的时间窗口、失败次数等数字都是设计参数，不是实测结论。上篇讲密码学与架构，下篇讲传输层两条路线的取舍。</p>
+</blockquote>
+<h1 id="1-问题：局域网里谁能连上打印机"><a href="#1-问题：局域网里谁能连上打印机" class="headerlink" title="1. 问题：局域网里谁能连上打印机"></a>1. 问题：局域网里谁能连上打印机</h1><p>桌面级 3D 打印机内部通常跑着一整套本地控制栈：内置 MQTT Broker（如 Mosquitto）负责消息路由，Moonraker 把上层请求转成 Klipper 能执行的指令。手机 App 接入同一 Wi-Fi 后直连打印机，做状态监控、文件下发和运动控制，不经过任何云端。</p>
+<p>“局域网里谁能连上我”这个问题，最常见的做法很朴素：打印机屏幕上生成一个 6 位数字 PIN，用户在 App 里输入，App 把它当作 MQTT <code>CONNECT</code> 报文的密码发给设备。</p>
+<p>看起来有物理隔离兜底，实际上在局域网威胁模型下站不住：</p>
+<ol>
+<li><strong>明文传输即刻沦陷</strong>：如果使用普通的 <code>MQTT/TCP</code>（1883 端口），同一 Wi-Fi 下的任意设备只需开启抓包，就能直接截获 <code>CONNECT</code> 报文中的 6 位 PIN 码以及后续所有的控制 Topic 与 Payload。</li>
+<li><strong>想上 TLS，却卡在信任根上</strong>：加密传输自然想到 <code>MQTTS</code>（8883 端口）。但离线局域网设备只有动态分配的内网 IP（如 <code>192.168.x.x</code>）或 <code>.local</code> 域名，申请不了公共受信任的域名证书；厂商自建私有 PKI&#x2F;CA，签发、吊销、产线烧录的成本又压不下来。而一旦图省事在客户端写下 <code>onBadCertificate =&gt; true</code> 跳过证书校验，加密链路在局域网中间人（MITM）面前就形同虚设。</li>
+<li><strong>约束条件还不少</strong>：配对和控制都必须纯离线可用；原有的 MQTT Topic 结构、Payload 格式和 Moonraker&#x2F;Klipper 业务协议栈尽量不动。</li>
+</ol>
+<p>所以问题变成：在不依赖云端、不自建 CA 的前提下，怎么同时防住被动窃听和主动劫持，还不对现有业务代码伤筋动骨？本文的设计思路只有一句：<strong>把“初次信任建立”和“日常业务通信”拆成两件事。</strong></p>
+<h1 id="2-架构：PAKE-配对与业务通信解耦"><a href="#2-架构：PAKE-配对与业务通信解耦" class="headerlink" title="2. 架构：PAKE 配对与业务通信解耦"></a>2. 架构：PAKE 配对与业务通信解耦</h1><p>在这套设计里，6 位 PIN 不再是长期使用的 MQTT 登录密码，它只在首次配对窗口期有效，作用是证明“输入 PIN 的人能看到这台打印机的屏幕”。系统逻辑上拆成两层：安全配对层（PAKE）和业务通信层（MQTTS + ACL）。</p>
+<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">手机 App</span><br><span class="line">  PAKE Client      ── SPAKE2 配对 ──▶ 打印机 PAKE Server（配对服务）</span><br><span class="line">  MQTT Client/TLS  ── MQTTS 8883 ──▶ 内置 MQTT Broker + ACL</span><br><span class="line">  系统安全存储                          凭证管理</span><br><span class="line">                                        Moonraker ─▶ Klipper</span><br><span class="line">                                        屏幕显示 6 位动态 PIN</span><br></pre></td></tr></table></figure></div>
+
+<p>四条设计原则：</p>
+<ul>
+<li><strong>配对服务轻量化</strong>：<code>PAKE Server</code> 只是逻辑模块，可直接作为现有设备管理服务中的一个独立接口，无需引入重型独立进程，且<strong>仅在用户物理触发“开启配对窗口”时对外响应</strong>。</li>
+<li><strong>低频配对、高频重连</strong>：SPAKE2 仅在首次绑定或解绑重配时执行一次；绑定成功后双方持久化高强度凭证，App 后续重连直接走 MQTTS 握手，无需用户反复输入 PIN。</li>
+<li><strong>传输层透明加密</strong>：TLS 记录层负责保护整个 MQTT 字节流（包括 <code>CONNECT</code> 报文、Topic 名称与 Payload），业务代码继续调用标准的 <code>publish</code> 与 <code>subscribe</code>，无需在应用层手写逐条 AES&#x2F;HMAC 加解密。</li>
+<li><strong>Broker 即边界</strong>：MQTT Broker 是局域网访问的唯一合法入口，设备侧其他可绕过 Broker 的控制接口（如明文 1883 端口、Moonraker HTTP&#x2F;WebSocket）必须同步收敛。</li>
+</ul>
+<h1 id="3-密码学：为什么-PIN-HMAC-不够，SPAKE2-补的是什么"><a href="#3-密码学：为什么-PIN-HMAC-不够，SPAKE2-补的是什么" class="headerlink" title="3. 密码学：为什么 PIN+HMAC 不够，SPAKE2 补的是什么"></a>3. 密码学：为什么 PIN+HMAC 不够，SPAKE2 补的是什么</h1><h2 id="3-1-“6-位-PIN-公开挑战-HMAC”为什么依然不安全"><a href="#3-1-“6-位-PIN-公开挑战-HMAC”为什么依然不安全" class="headerlink" title="3.1 “6 位 PIN + 公开挑战 HMAC”为什么依然不安全"></a>3.1 “6 位 PIN + 公开挑战 HMAC”为什么依然不安全</h2><p>改进明文认证时，很多人第一反应是挑战-应答：打印机发一个随机 <code>Nonce</code>，App 回一个 <code>HMAC(PIN, Nonce)</code> 摘要。PIN 本身不上网，看起来已经安全了。</p>
+<p>这能防重放，但防不了离线字典爆破。6 位数字 PIN 总共只有 1,000,000 种可能，窃听者只要抓下一次合法配对的 <code>Nonce</code> 和 HMAC 响应，回家用普通笔记本遍历 100 万个 PIN 逐个验算，秒级就能撞出明文 PIN。问题出在结构上：HMAC 给了攻击者一个可以离线验证猜测的等式，而 PIN 的空间小到不值得一提。</p>
+<table>
+<thead>
+<tr>
+<th align="left"></th>
+<th align="left">传统做法：PIN + 公开挑战 HMAC</th>
+<th align="left">本文的设计：PIN + SPAKE2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">网络上出现什么</td>
+<td align="left">Nonce 和 HMAC(PIN, Nonce)</td>
+<td align="left">盲化后的公开参数 X &#x2F; Y、确认消息 cA &#x2F; cB</td>
+</tr>
+<tr>
+<td align="left">抓包者能做什么</td>
+<td align="left">拿抓到的 Nonce 和摘要回家遍历 100 万个 PIN，逐个验算</td>
+<td align="left">没有可离线验算的等式，只能向打印机发起在线尝试</td>
+</tr>
+<tr>
+<td align="left">防线落在哪里</td>
+<td align="left">无，PIN 空间太小</td>
+<td align="left">在线限流：窗口有效期 + 失败次数上限</td>
+</tr>
+</tbody></table>
+<h2 id="3-2-SPAKE2：让弱口令不可离线验证（RFC-9382）"><a href="#3-2-SPAKE2：让弱口令不可离线验证（RFC-9382）" class="headerlink" title="3.2 SPAKE2：让弱口令不可离线验证（RFC 9382）"></a>3.2 SPAKE2：让弱口令不可离线验证（RFC 9382）</h2><p><strong>PAKE（Password-Authenticated Key Exchange）</strong> 不是把 6 位 PIN 变长，而是用盲化（Blinding）机制让弱口令在网络上零暴露，并拿走攻击者离线验证猜测的能力——抓到的数据包里没有可验算的等式。具体协议候选是 <strong>SPAKE2（RFC 9382）</strong> 和 <strong>SPAKE2+（RFC 9383）</strong>，两者在角色定义、口令预处理和密钥确认顺序上都有规范差异。到底选哪个，要看打印机端和 App 双端能找到的成熟库是否互通，这是 POC 阶段第一个要验证的点；无论选哪个，都必须固定协议与密码套件、严格按 RFC 实现，椭圆曲线运算绝不能自己拼。</p>
+<p>配对时序按下面 9 步走：</p>
+<ol>
+<li>用户在打印机本地开启配对窗口，屏幕显示 CSPRNG 生成的 6 位动态 PIN（生成时用拒绝采样，避免取模偏差让某些 PIN 概率更高）。</li>
+<li>用户在 App 里输入 PIN，App 发起配对，带上协议版本、角色、设备 ID 和本次配对 ID。这些标识不能只放在外层报文里，必须按 RFC 要求进入 SPAKE2 的身份与密钥确认上下文，否则攻击者把消息中继到另一台打印机时，双方确认的就不是同一个对象。</li>
+<li>App 发送盲化公开参数 X，打印机返回盲化公开参数 Y。</li>
+<li>双方各自结合 PIN 与自己的临时随机数，在本地算出高强度共享秘密——这一步没有任何秘密上网。</li>
+<li>App 发送客户端密钥确认消息 cA，打印机返回 cB；双向确认都通过，才证明双方持有相同 PIN 且握手没被中间人篡改。</li>
+<li>双方用 HKDF 从共享秘密派生一把配对通道密钥（两条路线都需要，见 3.3），App 用它加密并认证绑定授权请求。</li>
+<li>打印机在 Broker 侧注册独立的客户端身份、凭证与 ACL 规则。</li>
+<li>打印机用配对通道密钥加密返回绑定回执（路线 A 的 PSK 由双方本地派生、不上网；路线 B 的证书指纹 + Token 随回执加密下发，路线取舍见下篇），同时原子消费失效 PIN 并关闭配对窗口。</li>
+<li>App 后续直接建立 MQTTS（8883）加密长连接，不再需要 PIN。</li>
+</ol>
+<p>网络上到底暴露了什么：</p>
+<table>
+<thead>
+<tr>
+<th align="left">数据类型</th>
+<th align="center">是否经网络传输</th>
+<th align="left">安全保护机制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>6 位动态 PIN 码</strong></td>
+<td align="center">否</td>
+<td align="left">操作系统 CSPRNG 生成（保留前导零），仅物理屏幕展示，绝不入日志或广播</td>
+</tr>
+<tr>
+<td align="left"><strong>双方临时随机秘密</strong></td>
+<td align="center">否</td>
+<td align="left">单次会话局部生成，用后即焚</td>
+</tr>
+<tr>
+<td align="left"><strong>SPAKE2 公开参数（<code>X</code> &#x2F; <code>Y</code>）</strong></td>
+<td align="center">是</td>
+<td align="left">已混入双方高熵临时随机数盲化，抓包者无法离线验算 PIN</td>
+</tr>
+<tr>
+<td align="left"><strong>共享主秘密与确认密钥</strong></td>
+<td align="center">否</td>
+<td align="left">双方在本地独立导出，不触网</td>
+</tr>
+<tr>
+<td align="left"><strong>双向确认消息（<code>cA</code> &#x2F; <code>cB</code>）</strong></td>
+<td align="center">是</td>
+<td align="left">验证双方持有相同 PIN 且握手上下文未被中间人篡改</td>
+</tr>
+<tr>
+<td align="left"><strong>MQTT 后续业务凭证</strong></td>
+<td align="center">视路线而定</td>
+<td align="left">路线 A 双方本地独立派生 PSK；路线 B 仅通过认证加密通道交付 Token</td>
+</tr>
+</tbody></table>
+<p>抓包者没法离线验算 <code>X</code>、<code>Y</code> 或 <code>cA</code>、<code>cB</code>，想猜 PIN 就只能向打印机发起在线尝试。防线于是落到在线限流上，设计参数暂定为：配对窗口有效期 5 分钟、跨 TCP 连接累计失败 5 次即关闭窗口且必须人工重新开启、配对成功即原子消费失效 PIN。这样单窗口猜中概率是 5 &#x2F; 1,000,000 &#x3D; 0.0005%。另外还要有全局速率限制，防止攻击者靠反复开窗口或并发连接做拒绝服务。这几个数字是设计取值，还没有在真机上验证过对正常用户的误伤程度。</p>
+<h2 id="3-3-密钥分工：HKDF-派生（RFC-5869）"><a href="#3-3-密钥分工：HKDF-派生（RFC-5869）" class="headerlink" title="3.3 密钥分工：HKDF 派生（RFC 5869）"></a>3.3 密钥分工：HKDF 派生（RFC 5869）</h2><p>一个常见错误是直接拿 PIN 或协议确认阶段的密钥去加密业务数据。HMAC 确认值只是消息认证码，本来就不能当加密密钥用。</p>
+<p>正确做法是引入 <strong>HKDF（RFC 5869）</strong>：以 SPAKE2 导出的共享密钥材料为输入，结合绑定上下文（协议版本、角色、设备标识、本次配对 ID）和独立的用途标签（Info &#x2F; Label），派生出彼此隔离的子密钥。</p>
+<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">6 位动态 PIN</span><br><span class="line">   └─▶ SPAKE2 密钥交换 ─▶ 协议内部确认密钥 ─▶ 双向确认消息 cA / cB</span><br><span class="line">                       └─▶ 高强度共享秘密（IKM）</span><br><span class="line">                              └─▶ HKDF（绑定上下文 + 独立用途 Label）</span><br><span class="line">                                     ├─▶ 配对通道密钥（两条路线共用）</span><br><span class="line">                                     │      └─▶ 加密绑定请求与回执</span><br><span class="line">                                     ├─▶ 路线 A：32 字节 TLS-PSK</span><br><span class="line">                                     │      └─▶ TLS-PSK 握手派生流量密钥</span><br><span class="line">                                     └─▶ 路线 B：随回执下发 SPKI 指纹 + Token</span><br><span class="line">                                            └─▶ 证书 TLS</span><br><span class="line">                              两条路线最终都汇入同一条加密 MQTT 字节流</span><br></pre></td></tr></table></figure></div>
+
+<p>并发和状态一致性上有三个细节要在实现时盯住：配对窗口绑定唯一配对 ID，错误计数跨 TCP 连接全局累计，防止靠断开重连绕过 5 次限制；用原子状态锁防止同一 PIN 被并发重复消费；Broker 注册凭证失败必须回滚且不向 App 返回成功，避免出现“打印机已注册、App 没拿到凭证”的孤儿授权。</p>
+<h1 id="4-mDNS-只负责找设备，不负责信任"><a href="#4-mDNS-只负责找设备，不负责信任" class="headerlink" title="4. mDNS 只负责找设备，不负责信任"></a>4. mDNS 只负责找设备，不负责信任</h1><p>App 找打印机通常靠 mDNS（Bonjour &#x2F; Avahi）或 UDP 广播。设计上要先划清一条线：<strong>mDNS 只负责寻址和展示设备列表，不具备任何认证效力。</strong></p>
+<ol>
+<li><strong>严禁通过发现协议泄露秘密</strong>：动态 PIN 只能出现在打印机本地物理屏幕上，绝不允许写入 mDNS TXT 记录、设备广播名称或任何未认证的局域网查询接口中。</li>
+<li><strong>防御假打印机（Evil Twin）欺骗</strong>：局域网内的恶意节点完全可以伪造同名的 mDNS 广播声明自己是“某型号 3D 打印机”。真正的设备身份信任，只能由用户亲眼读取目标设备屏幕上的 PIN 并成功跑完 SPAKE2 双向密钥确认后才能确立；即便在后续采用自签名证书的方案中，也不得直接信任首次从 mDNS 或未验证连接中拿到的公钥。</li>
+</ol>
+<h1 id="5-还没闭合的问题与下篇预告"><a href="#5-还没闭合的问题与下篇预告" class="headerlink" title="5. 还没闭合的问题与下篇预告"></a>5. 还没闭合的问题与下篇预告</h1><p>把“屏幕 PIN + SPAKE2 配对”和“TLS 日常业务通道”解耦之后，被动抓包和离线字典爆破这两条路在模型层面被堵死了，也不用自建 CA、不用改 Moonraker&#x2F;Klipper 的业务协议。但要说明的是，这套方案目前还停留在设计阶段，没有在真机上落地验证，下面几个问题在设计里还没有闭合：</p>
+<ul>
+<li><strong>配对通道的承载方式未定</strong>：SPAKE2 的消息走独立 TCP 端口、HTTP 接口还是复用现有通道？这个端点本身在配对窗口外必须完全沉默，窗口内也要防连接耗尽，它的具体形态还没定。</li>
+<li><strong>SPAKE2 与 SPAKE2+ 的选型未定</strong>：取决于打印机端（Linux）和 App 双端（Android&#x2F;iOS）成熟库的互通情况，需要先做跨端互通 POC。</li>
+<li><strong>限流参数未验证</strong>：5 分钟窗口、5 次失败关闭是拍的设计值，对输错 PIN 的正常用户是否友好，要实测后调整。</li>
+</ul>
+<p>密码学模型成立不等于工程上好落地。下一篇讨论传输层两条路线的取舍，重点是几个设计阶段就能预见的摩擦点：</p>
+<ul>
+<li>Mosquitto 启用 <code>TLS-PSK</code> 的配置细节与动态凭证热更新问题；</li>
+<li>Flutter 标准库 <code>SecureSocket</code> 的生态限制为什么会迫使设计评估备选方案；</li>
+<li>“SPAKE2 + 自签名证书 SPKI 固定 + Token”兼容路线的安全边界；</li>
+<li>Topic ACL 隔离矩阵、凭证全生命周期管理以及 POC 验收清单。</li>
+</ul>
+<h1 id="参考规范"><a href="#参考规范" class="headerlink" title="参考规范"></a>参考规范</h1><ul>
+<li><a class="link"   target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9382" >RFC 9382<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a> — <em>SPAKE2, a Password-Authenticated Key Exchange</em></li>
+<li><a class="link"   target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9383" >RFC 9383<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a> — <em>SPAKE2+, an Augmented Password-Authenticated Key Exchange (PAKE) Protocol</em></li>
+<li><a class="link"   target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc5869" >RFC 5869<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a> — <em>HMAC-based Extract-and-Expand Key Derivation Function (HKDF)</em></li>
+</ul>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>标题:</strong> 3D 打印机局域网 MQTT 安全通信设计（上）：用 6 位 PIN 做 SPAKE2 配对</li>
+        <li><strong>作者:</strong> 枫</li>
+        <li><strong>创建于
+                :</strong> 2026-12-16 23:31:47</li>
+        
+            <li>
+                <strong>更新于
+                    :</strong> 2026-12-16 23:31:02
+            </li>
+        
+        <li>
+            <strong>链接:</strong> https://onlyna.github.io/klipper/printer-lan-mqtt-security-spake2-pairing/
+        </li>
+        <li>
+            <strong>
+                版权声明:
+            </strong>
+            
+
+            
+                本文章采用 <a class="license" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0">CC BY-NC-SA 4.0</a> 进行许可。
+            
+        </li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/Moonraker/">#Moonraker</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/MQTT/">#MQTT</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/Mosquitto/">#Mosquitto</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/SPAKE2/">#SPAKE2</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E5%B1%80%E5%9F%9F%E7%BD%91%E5%AE%89%E5%85%A8/">#局域网安全</a>&nbsp;
+			</li>
+			
+		</ul>
+		
+
+		
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/2026/12/08/everyday/linux-ghost-touch-evtest/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">记一次 Linux 设备屏幕“鬼畜”排查：用 evtest 快速软硬件定界</span>
+						<span class="post-nav-item">下一篇</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">目录</div>
+		<div class="page-title">3D 打印机局域网 MQTT 安全通信设计（上）：用 6 位 PIN 做 SPAKE2 配对</div>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E9%97%AE%E9%A2%98%EF%BC%9A%E5%B1%80%E5%9F%9F%E7%BD%91%E9%87%8C%E8%B0%81%E8%83%BD%E8%BF%9E%E4%B8%8A%E6%89%93%E5%8D%B0%E6%9C%BA"><span class="nav-number">1.</span> <span class="nav-text">1. 问题：局域网里谁能连上打印机</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E6%9E%B6%E6%9E%84%EF%BC%9APAKE-%E9%85%8D%E5%AF%B9%E4%B8%8E%E4%B8%9A%E5%8A%A1%E9%80%9A%E4%BF%A1%E8%A7%A3%E8%80%A6"><span class="nav-number">2.</span> <span class="nav-text">2. 架构：PAKE 配对与业务通信解耦</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#3-%E5%AF%86%E7%A0%81%E5%AD%A6%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88-PIN-HMAC-%E4%B8%8D%E5%A4%9F%EF%BC%8CSPAKE2-%E8%A1%A5%E7%9A%84%E6%98%AF%E4%BB%80%E4%B9%88"><span class="nav-number">3.</span> <span class="nav-text">3. 密码学：为什么 PIN+HMAC 不够，SPAKE2 补的是什么</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#3-1-%E2%80%9C6-%E4%BD%8D-PIN-%E5%85%AC%E5%BC%80%E6%8C%91%E6%88%98-HMAC%E2%80%9D%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BE%9D%E7%84%B6%E4%B8%8D%E5%AE%89%E5%85%A8"><span class="nav-number">3.1.</span> <span class="nav-text">3.1 “6 位 PIN + 公开挑战 HMAC”为什么依然不安全</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-2-SPAKE2%EF%BC%9A%E8%AE%A9%E5%BC%B1%E5%8F%A3%E4%BB%A4%E4%B8%8D%E5%8F%AF%E7%A6%BB%E7%BA%BF%E9%AA%8C%E8%AF%81%EF%BC%88RFC-9382%EF%BC%89"><span class="nav-number">3.2.</span> <span class="nav-text">3.2 SPAKE2：让弱口令不可离线验证（RFC 9382）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-3-%E5%AF%86%E9%92%A5%E5%88%86%E5%B7%A5%EF%BC%9AHKDF-%E6%B4%BE%E7%94%9F%EF%BC%88RFC-5869%EF%BC%89"><span class="nav-number">3.3.</span> <span class="nav-text">3.3 密钥分工：HKDF 派生（RFC 5869）</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#4-mDNS-%E5%8F%AA%E8%B4%9F%E8%B4%A3%E6%89%BE%E8%AE%BE%E5%A4%87%EF%BC%8C%E4%B8%8D%E8%B4%9F%E8%B4%A3%E4%BF%A1%E4%BB%BB"><span class="nav-number">4.</span> <span class="nav-text">4. mDNS 只负责找设备，不负责信任</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#5-%E8%BF%98%E6%B2%A1%E9%97%AD%E5%90%88%E7%9A%84%E9%97%AE%E9%A2%98%E4%B8%8E%E4%B8%8B%E7%AF%87%E9%A2%84%E5%91%8A"><span class="nav-number">5.</span> <span class="nav-text">5. 还没闭合的问题与下篇预告</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%A7%84%E8%8C%83"><span class="nav-number">6.</span> <span class="nav-text">参考规范</span></a></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+        <div class="text-center">
+            &copy;
+            
+              <span>2022</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-heart fa-beat" style="--fa-animation-duration: 0.5s; color: #f54545"></i>&nbsp;&nbsp;<a href="/">枫</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        共撰写了 55 篇文章
+                    </span>
+                    
+                        <span>
+                            共 62.4k 字
+                        </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script data-swup-reload-script src="https://cn.vercount.one/js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">访问人数</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">总访问量</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">由 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a> 驱动</span>
+            <span class="text-sm lg:block">主题&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                博客已运行 <span class="odometer" id="runtime_days" ></span> 天 <span class="odometer" id="runtime_hours"></span> 小时 <span class="odometer" id="runtime_minutes"></span> 分钟 <span class="odometer" id="runtime_seconds"></span> 秒
+            </div>
+        
+        
+            <script data-swup-reload-script>
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+            
+                
+        
+                
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+		<li class="right-bottom-tools rss flex justify-center items-center">
+			<a class="flex justify-center items-center" href="/atom.xml" target="_blank">
+				<i class="fa-regular fa-rss"></i>
+			</a>
+		</li>
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="图片查看器">
+	<button class="image-viewer-close" type="button" aria-label="关闭">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="上一页">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="关闭">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="下一页">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+	<div class="search-pop-overlay">
+	<div class="popup search-popup">
+		<div class="search-header">
+			<span class="search-input-field-pre">
+				<i class="fa-solid fa-keyboard"></i>
+			</span>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="站内搜索您需要的内容..." spellcheck="false" type="search" class="search-input">
+			</div>
+			<span class="popup-btn-close">
+				<i class="fa-solid fa-times"></i>
+			</span>
+		</div>
+		<div id="search-result">
+			<div id="no-result">
+				<i class="fa-solid fa-spinner fa-spin-pulse fa-5x fa-fw"></i>
+			</div>
+		</div>
+	</div>
+</div>
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
+
+
+
+
+
+
+
+  
+<script src="/js/build/libs/Typed.min.js"></script>
+
+
+
+
+
+
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+    
+<script src="/js/build/libs/pangu.min.js"></script>
+
+
+
+	
+</body>
+
+</html>
