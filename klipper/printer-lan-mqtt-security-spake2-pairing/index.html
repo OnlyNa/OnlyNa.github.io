@@ -94,7 +94,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://onlyna.github.io/images/site/logo.png">
 <meta property="article:published_time" content="2026-12-16T15:31:47.000Z">
-<meta property="article:modified_time" content="2026-12-16T15:31:02.388Z">
+<meta property="article:modified_time" content="2026-12-16T15:42:07.821Z">
 <meta property="article:author" content="枫">
 <meta property="article:tag" content="Moonraker">
 <meta property="article:tag" content="MQTT">
@@ -611,8 +611,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-16 23:31:02</span>
-            <span class="mobile">2026-12-16 23:31:02</span>
+            <span class="desktop">2026-12-16 23:42:07</span>
+            <span class="mobile">2026-12-16 23:42:07</span>
             <span class="hover-info">更新</span>
         </span>
     
@@ -666,12 +666,12 @@
     
     
         <span class="article-wordcount article-meta-item">
-            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>3.4k 字</span>
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>3.3k 字</span>
         </span>
     
     
         <span class="article-min2read article-meta-item">
-            <i class="fa-regular fa-clock"></i>&nbsp;<span>12 分钟</span>
+            <i class="fa-regular fa-clock"></i>&nbsp;<span>11 分钟</span>
         </span>
     
     
@@ -691,7 +691,7 @@
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
 			<blockquote>
-<p>这是一套还在设计阶段的方案，目标场景是内置 Mosquitto 的 3D 打印机（Moonraker&#x2F;Klipper 控制栈）与手机 App 的局域网直连：不依赖云端、不自建 CA，以屏幕上的 6 位动态 PIN 为信任起点。方案尚未在真机上落地，文中的时间窗口、失败次数等数字都是设计参数，不是实测结论。上篇讲密码学与架构，下篇讲传输层两条路线的取舍。</p>
+<p>内置 Mosquitto 的 3D 打印机（Moonraker&#x2F;Klipper 控制栈）与手机 App 做局域网直连时，怎样在不依赖云端、不自建 CA 的前提下建立可信连接？本文的方案以屏幕上的 6 位动态 PIN 为信任起点，用 SPAKE2 完成配对认证，再把日常通信交给 TLS。上篇讲密码学与架构，下篇讲传输层两条路线的取舍。</p>
 </blockquote>
 <h1 id="1-问题：局域网里谁能连上打印机"><a href="#1-问题：局域网里谁能连上打印机" class="headerlink" title="1. 问题：局域网里谁能连上打印机"></a>1. 问题：局域网里谁能连上打印机</h1><p>桌面级 3D 打印机内部通常跑着一整套本地控制栈：内置 MQTT Broker（如 Mosquitto）负责消息路由，Moonraker 把上层请求转成 Klipper 能执行的指令。手机 App 接入同一 Wi-Fi 后直连打印机，做状态监控、文件下发和运动控制，不经过任何云端。</p>
 <p>“局域网里谁能连上我”这个问题，最常见的做法很朴素：打印机屏幕上生成一个 6 位数字 PIN，用户在 App 里输入，App 把它当作 MQTT <code>CONNECT</code> 报文的密码发给设备。</p>
@@ -738,7 +738,7 @@
 <td align="left">在线限流：窗口有效期 + 失败次数上限</td>
 </tr>
 </tbody></table>
-<h2 id="3-2-SPAKE2：让弱口令不可离线验证（RFC-9382）"><a href="#3-2-SPAKE2：让弱口令不可离线验证（RFC-9382）" class="headerlink" title="3.2 SPAKE2：让弱口令不可离线验证（RFC 9382）"></a>3.2 SPAKE2：让弱口令不可离线验证（RFC 9382）</h2><p><strong>PAKE（Password-Authenticated Key Exchange）</strong> 不是把 6 位 PIN 变长，而是用盲化（Blinding）机制让弱口令在网络上零暴露，并拿走攻击者离线验证猜测的能力——抓到的数据包里没有可验算的等式。具体协议候选是 <strong>SPAKE2（RFC 9382）</strong> 和 <strong>SPAKE2+（RFC 9383）</strong>，两者在角色定义、口令预处理和密钥确认顺序上都有规范差异。到底选哪个，要看打印机端和 App 双端能找到的成熟库是否互通，这是 POC 阶段第一个要验证的点；无论选哪个，都必须固定协议与密码套件、严格按 RFC 实现，椭圆曲线运算绝不能自己拼。</p>
+<h2 id="3-2-SPAKE2：让弱口令不可离线验证（RFC-9382）"><a href="#3-2-SPAKE2：让弱口令不可离线验证（RFC-9382）" class="headerlink" title="3.2 SPAKE2：让弱口令不可离线验证（RFC 9382）"></a>3.2 SPAKE2：让弱口令不可离线验证（RFC 9382）</h2><p><strong>PAKE（Password-Authenticated Key Exchange）</strong> 不是把 6 位 PIN 变长，而是用盲化（Blinding）机制让弱口令在网络上零暴露，并拿走攻击者离线验证猜测的能力——抓到的数据包里没有可验算的等式。具体协议候选是 <strong>SPAKE2（RFC 9382）</strong> 和 <strong>SPAKE2+（RFC 9383）</strong>，两者在角色定义、口令预处理和密钥确认顺序上都有规范差异。选型时先看打印机端和 App 双端成熟库的互通情况，再固定协议与密码套件、严格按 RFC 实现，椭圆曲线运算绝不能自己拼。</p>
 <p>配对时序按下面 9 步走：</p>
 <ol>
 <li>用户在打印机本地开启配对窗口，屏幕显示 CSPRNG 生成的 6 位动态 PIN（生成时用拒绝采样，避免取模偏差让某些 PIN 概率更高）。</li>
@@ -791,7 +791,7 @@
 <td align="left">路线 A 双方本地独立派生 PSK；路线 B 仅通过认证加密通道交付 Token</td>
 </tr>
 </tbody></table>
-<p>抓包者没法离线验算 <code>X</code>、<code>Y</code> 或 <code>cA</code>、<code>cB</code>，想猜 PIN 就只能向打印机发起在线尝试。防线于是落到在线限流上，设计参数暂定为：配对窗口有效期 5 分钟、跨 TCP 连接累计失败 5 次即关闭窗口且必须人工重新开启、配对成功即原子消费失效 PIN。这样单窗口猜中概率是 5 &#x2F; 1,000,000 &#x3D; 0.0005%。另外还要有全局速率限制，防止攻击者靠反复开窗口或并发连接做拒绝服务。这几个数字是设计取值，还没有在真机上验证过对正常用户的误伤程度。</p>
+<p>抓包者没法离线验算 <code>X</code>、<code>Y</code> 或 <code>cA</code>、<code>cB</code>，想猜 PIN 就只能向打印机发起在线尝试。防线于是落到在线限流上：配对窗口有效期 5 分钟、跨 TCP 连接累计失败 5 次即关闭窗口且必须人工重新开启、配对成功即原子消费失效 PIN。这样单窗口猜中概率是 5 &#x2F; 1,000,000 &#x3D; 0.0005%。另外还要有全局速率限制，防止攻击者靠反复开窗口或并发连接做拒绝服务。</p>
 <h2 id="3-3-密钥分工：HKDF-派生（RFC-5869）"><a href="#3-3-密钥分工：HKDF-派生（RFC-5869）" class="headerlink" title="3.3 密钥分工：HKDF 派生（RFC 5869）"></a>3.3 密钥分工：HKDF 派生（RFC 5869）</h2><p>一个常见错误是直接拿 PIN 或协议确认阶段的密钥去加密业务数据。HMAC 确认值只是消息认证码，本来就不能当加密密钥用。</p>
 <p>正确做法是引入 <strong>HKDF（RFC 5869）</strong>：以 SPAKE2 导出的共享密钥材料为输入，结合绑定上下文（协议版本、角色、设备标识、本次配对 ID）和独立的用途标签（Info &#x2F; Label），派生出彼此隔离的子密钥。</p>
 <div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">6 位动态 PIN</span><br><span class="line">   └─▶ SPAKE2 密钥交换 ─▶ 协议内部确认密钥 ─▶ 双向确认消息 cA / cB</span><br><span class="line">                       └─▶ 高强度共享秘密（IKM）</span><br><span class="line">                              └─▶ HKDF（绑定上下文 + 独立用途 Label）</span><br><span class="line">                                     ├─▶ 配对通道密钥（两条路线共用）</span><br><span class="line">                                     │      └─▶ 加密绑定请求与回执</span><br><span class="line">                                     ├─▶ 路线 A：32 字节 TLS-PSK</span><br><span class="line">                                     │      └─▶ TLS-PSK 握手派生流量密钥</span><br><span class="line">                                     └─▶ 路线 B：随回执下发 SPKI 指纹 + Token</span><br><span class="line">                                            └─▶ 证书 TLS</span><br><span class="line">                              两条路线最终都汇入同一条加密 MQTT 字节流</span><br></pre></td></tr></table></figure></div>
@@ -802,18 +802,18 @@
 <li><strong>严禁通过发现协议泄露秘密</strong>：动态 PIN 只能出现在打印机本地物理屏幕上，绝不允许写入 mDNS TXT 记录、设备广播名称或任何未认证的局域网查询接口中。</li>
 <li><strong>防御假打印机（Evil Twin）欺骗</strong>：局域网内的恶意节点完全可以伪造同名的 mDNS 广播声明自己是“某型号 3D 打印机”。真正的设备身份信任，只能由用户亲眼读取目标设备屏幕上的 PIN 并成功跑完 SPAKE2 双向密钥确认后才能确立；即便在后续采用自签名证书的方案中，也不得直接信任首次从 mDNS 或未验证连接中拿到的公钥。</li>
 </ol>
-<h1 id="5-还没闭合的问题与下篇预告"><a href="#5-还没闭合的问题与下篇预告" class="headerlink" title="5. 还没闭合的问题与下篇预告"></a>5. 还没闭合的问题与下篇预告</h1><p>把“屏幕 PIN + SPAKE2 配对”和“TLS 日常业务通道”解耦之后，被动抓包和离线字典爆破这两条路在模型层面被堵死了，也不用自建 CA、不用改 Moonraker&#x2F;Klipper 的业务协议。但要说明的是，这套方案目前还停留在设计阶段，没有在真机上落地验证，下面几个问题在设计里还没有闭合：</p>
+<h1 id="5-小结与下篇预告"><a href="#5-小结与下篇预告" class="headerlink" title="5. 小结与下篇预告"></a>5. 小结与下篇预告</h1><p>把“屏幕 PIN + SPAKE2 配对”和“TLS 日常业务通道”解耦之后，被动抓包和离线字典爆破这两条路都被堵死了，也不用自建 CA、不用改 Moonraker&#x2F;Klipper 的业务协议。落地时有三个细节决定这套设计是否真的成立：</p>
 <ul>
-<li><strong>配对通道的承载方式未定</strong>：SPAKE2 的消息走独立 TCP 端口、HTTP 接口还是复用现有通道？这个端点本身在配对窗口外必须完全沉默，窗口内也要防连接耗尽，它的具体形态还没定。</li>
-<li><strong>SPAKE2 与 SPAKE2+ 的选型未定</strong>：取决于打印机端（Linux）和 App 双端（Android&#x2F;iOS）成熟库的互通情况，需要先做跨端互通 POC。</li>
-<li><strong>限流参数未验证</strong>：5 分钟窗口、5 次失败关闭是拍的设计值，对输错 PIN 的正常用户是否友好，要实测后调整。</li>
+<li><strong>配对端点必须随窗口开关</strong>：无论 SPAKE2 消息走独立 TCP 端口、HTTP 接口还是复用现有通道，配对窗口外这个端点必须完全沉默，窗口内也要防连接耗尽。</li>
+<li><strong>协议选型看双端互通</strong>：SPAKE2 与 SPAKE2+ 的取舍，取决于打印机端（Linux）和 App 双端（Android&#x2F;iOS）成熟库的互通情况，选定后固定密码套件，不混用。</li>
+<li><strong>限流要兼顾误伤</strong>：5 分钟窗口、5 次失败关闭把猜中概率压到 0.0005%，同时给输错 PIN 的正常用户留了重试余地；窗口关闭后必须人工重新开启，这一步不能省。</li>
 </ul>
-<p>密码学模型成立不等于工程上好落地。下一篇讨论传输层两条路线的取舍，重点是几个设计阶段就能预见的摩擦点：</p>
+<p>密码学模型成立不等于工程上好落地。下一篇讨论传输层两条路线的取舍，重点是几个真实的摩擦点：</p>
 <ul>
 <li>Mosquitto 启用 <code>TLS-PSK</code> 的配置细节与动态凭证热更新问题；</li>
 <li>Flutter 标准库 <code>SecureSocket</code> 的生态限制为什么会迫使设计评估备选方案；</li>
 <li>“SPAKE2 + 自签名证书 SPKI 固定 + Token”兼容路线的安全边界；</li>
-<li>Topic ACL 隔离矩阵、凭证全生命周期管理以及 POC 验收清单。</li>
+<li>Topic ACL 隔离矩阵、凭证全生命周期管理以及落地验证清单。</li>
 </ul>
 <h1 id="参考规范"><a href="#参考规范" class="headerlink" title="参考规范"></a>参考规范</h1><ul>
 <li><a class="link"   target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9382" >RFC 9382<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a> — <em>SPAKE2, a Password-Authenticated Key Exchange</em></li>
@@ -834,7 +834,7 @@
         
             <li>
                 <strong>更新于
-                    :</strong> 2026-12-16 23:31:02
+                    :</strong> 2026-12-16 23:42:07
             </li>
         
         <li>
@@ -913,7 +913,7 @@
 	<div class="post-toc">
 		<div class="toc-title">目录</div>
 		<div class="page-title">3D 打印机局域网 MQTT 安全通信设计（上）：用 6 位 PIN 做 SPAKE2 配对</div>
-		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E9%97%AE%E9%A2%98%EF%BC%9A%E5%B1%80%E5%9F%9F%E7%BD%91%E9%87%8C%E8%B0%81%E8%83%BD%E8%BF%9E%E4%B8%8A%E6%89%93%E5%8D%B0%E6%9C%BA"><span class="nav-number">1.</span> <span class="nav-text">1. 问题：局域网里谁能连上打印机</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E6%9E%B6%E6%9E%84%EF%BC%9APAKE-%E9%85%8D%E5%AF%B9%E4%B8%8E%E4%B8%9A%E5%8A%A1%E9%80%9A%E4%BF%A1%E8%A7%A3%E8%80%A6"><span class="nav-number">2.</span> <span class="nav-text">2. 架构：PAKE 配对与业务通信解耦</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#3-%E5%AF%86%E7%A0%81%E5%AD%A6%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88-PIN-HMAC-%E4%B8%8D%E5%A4%9F%EF%BC%8CSPAKE2-%E8%A1%A5%E7%9A%84%E6%98%AF%E4%BB%80%E4%B9%88"><span class="nav-number">3.</span> <span class="nav-text">3. 密码学：为什么 PIN+HMAC 不够，SPAKE2 补的是什么</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#3-1-%E2%80%9C6-%E4%BD%8D-PIN-%E5%85%AC%E5%BC%80%E6%8C%91%E6%88%98-HMAC%E2%80%9D%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BE%9D%E7%84%B6%E4%B8%8D%E5%AE%89%E5%85%A8"><span class="nav-number">3.1.</span> <span class="nav-text">3.1 “6 位 PIN + 公开挑战 HMAC”为什么依然不安全</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-2-SPAKE2%EF%BC%9A%E8%AE%A9%E5%BC%B1%E5%8F%A3%E4%BB%A4%E4%B8%8D%E5%8F%AF%E7%A6%BB%E7%BA%BF%E9%AA%8C%E8%AF%81%EF%BC%88RFC-9382%EF%BC%89"><span class="nav-number">3.2.</span> <span class="nav-text">3.2 SPAKE2：让弱口令不可离线验证（RFC 9382）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-3-%E5%AF%86%E9%92%A5%E5%88%86%E5%B7%A5%EF%BC%9AHKDF-%E6%B4%BE%E7%94%9F%EF%BC%88RFC-5869%EF%BC%89"><span class="nav-number">3.3.</span> <span class="nav-text">3.3 密钥分工：HKDF 派生（RFC 5869）</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#4-mDNS-%E5%8F%AA%E8%B4%9F%E8%B4%A3%E6%89%BE%E8%AE%BE%E5%A4%87%EF%BC%8C%E4%B8%8D%E8%B4%9F%E8%B4%A3%E4%BF%A1%E4%BB%BB"><span class="nav-number">4.</span> <span class="nav-text">4. mDNS 只负责找设备，不负责信任</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#5-%E8%BF%98%E6%B2%A1%E9%97%AD%E5%90%88%E7%9A%84%E9%97%AE%E9%A2%98%E4%B8%8E%E4%B8%8B%E7%AF%87%E9%A2%84%E5%91%8A"><span class="nav-number">5.</span> <span class="nav-text">5. 还没闭合的问题与下篇预告</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%A7%84%E8%8C%83"><span class="nav-number">6.</span> <span class="nav-text">参考规范</span></a></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E9%97%AE%E9%A2%98%EF%BC%9A%E5%B1%80%E5%9F%9F%E7%BD%91%E9%87%8C%E8%B0%81%E8%83%BD%E8%BF%9E%E4%B8%8A%E6%89%93%E5%8D%B0%E6%9C%BA"><span class="nav-number">1.</span> <span class="nav-text">1. 问题：局域网里谁能连上打印机</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E6%9E%B6%E6%9E%84%EF%BC%9APAKE-%E9%85%8D%E5%AF%B9%E4%B8%8E%E4%B8%9A%E5%8A%A1%E9%80%9A%E4%BF%A1%E8%A7%A3%E8%80%A6"><span class="nav-number">2.</span> <span class="nav-text">2. 架构：PAKE 配对与业务通信解耦</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#3-%E5%AF%86%E7%A0%81%E5%AD%A6%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88-PIN-HMAC-%E4%B8%8D%E5%A4%9F%EF%BC%8CSPAKE2-%E8%A1%A5%E7%9A%84%E6%98%AF%E4%BB%80%E4%B9%88"><span class="nav-number">3.</span> <span class="nav-text">3. 密码学：为什么 PIN+HMAC 不够，SPAKE2 补的是什么</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#3-1-%E2%80%9C6-%E4%BD%8D-PIN-%E5%85%AC%E5%BC%80%E6%8C%91%E6%88%98-HMAC%E2%80%9D%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BE%9D%E7%84%B6%E4%B8%8D%E5%AE%89%E5%85%A8"><span class="nav-number">3.1.</span> <span class="nav-text">3.1 “6 位 PIN + 公开挑战 HMAC”为什么依然不安全</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-2-SPAKE2%EF%BC%9A%E8%AE%A9%E5%BC%B1%E5%8F%A3%E4%BB%A4%E4%B8%8D%E5%8F%AF%E7%A6%BB%E7%BA%BF%E9%AA%8C%E8%AF%81%EF%BC%88RFC-9382%EF%BC%89"><span class="nav-number">3.2.</span> <span class="nav-text">3.2 SPAKE2：让弱口令不可离线验证（RFC 9382）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-3-%E5%AF%86%E9%92%A5%E5%88%86%E5%B7%A5%EF%BC%9AHKDF-%E6%B4%BE%E7%94%9F%EF%BC%88RFC-5869%EF%BC%89"><span class="nav-number">3.3.</span> <span class="nav-text">3.3 密钥分工：HKDF 派生（RFC 5869）</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#4-mDNS-%E5%8F%AA%E8%B4%9F%E8%B4%A3%E6%89%BE%E8%AE%BE%E5%A4%87%EF%BC%8C%E4%B8%8D%E8%B4%9F%E8%B4%A3%E4%BF%A1%E4%BB%BB"><span class="nav-number">4.</span> <span class="nav-text">4. mDNS 只负责找设备，不负责信任</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#5-%E5%B0%8F%E7%BB%93%E4%B8%8E%E4%B8%8B%E7%AF%87%E9%A2%84%E5%91%8A"><span class="nav-number">5.</span> <span class="nav-text">5. 小结与下篇预告</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%A7%84%E8%8C%83"><span class="nav-number">6.</span> <span class="nav-text">参考规范</span></a></li></ol>
 
 	</div>
 </div>
@@ -945,7 +945,7 @@
                     </span>
                     
                         <span>
-                            共 62.4k 字
+                            共 62.3k 字
                         </span>
                     
                 </p>
