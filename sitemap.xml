@@ -637,13 +637,6 @@
   </url>
   
   <url>
-    <loc>https://onlyna.github.io/tags/C-11/</loc>
-    <lastmod>2026-12-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
     <loc>https://onlyna.github.io/tags/C/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
@@ -651,7 +644,7 @@
   </url>
   
   <url>
-    <loc>https://onlyna.github.io/tags/ai/</loc>
+    <loc>https://onlyna.github.io/tags/AI/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -777,7 +770,7 @@
   </url>
   
   <url>
-    <loc>https://onlyna.github.io/tags/wsl/</loc>
+    <loc>https://onlyna.github.io/tags/WSL/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
