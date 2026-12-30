@@ -1,7 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://onlyna.github.io/klipper/klipper-jinja2-macro-engineering/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/2026/12/04/klipper/klipper-operation-cancel-gcode-lock/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/klipper/moonraker-custom-component/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/klipper/moonraker-file-metadata-queue/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/2026/10/09/klipper/moonraker-error-indexer/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/klipper/moonraker-klippy-ipc/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/klipper/moonraker-object-subscription/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/klipper/printer-lan-mqtt-security-spake2-pairing/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/klipper/printer-lan-mqtt-security-transport-options/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/klipper/qt-moonraker-websocket/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
     <loc>https://onlyna.github.io/klipper/timer-too-close-debug/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/klipper/qt-moonraker-reconnect-state-recovery/</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
@@ -25,47 +69,19 @@
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://onlyna.github.io/klipper/klipper-jinja2-macro-engineering/</loc>
+    <loc>https://onlyna.github.io/cplusplus/auto-type/</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://onlyna.github.io/2026/12/04/klipper/klipper-operation-cancel-gcode-lock/</loc>
+    <loc>https://onlyna.github.io/cplusplus/class-member-init/</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://onlyna.github.io/klipper/moonraker-custom-component/</loc>
+    <loc>https://onlyna.github.io/cplusplus/for-range/</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://onlyna.github.io/2026/10/09/klipper/moonraker-error-indexer/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/klipper/moonraker-file-metadata-queue/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/klipper/moonraker-klippy-ipc/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/klipper/moonraker-object-subscription/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/klipper/printer-lan-mqtt-security-spake2-pairing/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/klipper/printer-lan-mqtt-security-transport-options/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/klipper/qt-moonraker-reconnect-state-recovery/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/klipper/qt-moonraker-websocket/</loc>
+    <loc>https://onlyna.github.io/cplusplus/lambda/</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
@@ -82,22 +98,6 @@
   </url>
   <url>
     <loc>https://onlyna.github.io/everyday/codeium/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/cplusplus/auto-type/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/cplusplus/class-member-init/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/cplusplus/for-range/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/cplusplus/lambda/</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
