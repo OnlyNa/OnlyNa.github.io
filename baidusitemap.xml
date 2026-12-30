@@ -29,6 +29,18 @@
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
+    <loc>https://onlyna.github.io/2026/10/09/klipper/moonraker-error-indexer/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/klipper/moonraker-file-metadata-queue/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/klipper/moonraker-klippy-ipc/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
     <loc>https://onlyna.github.io/klipper/moonraker-object-subscription/</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
@@ -45,11 +57,7 @@
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://onlyna.github.io/2026/10/09/klipper/moonraker-error-indexer/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/klipper/moonraker-file-metadata-queue/</loc>
+    <loc>https://onlyna.github.io/klipper/qt-moonraker-websocket/</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
@@ -57,19 +65,7 @@
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://onlyna.github.io/klipper/qt-moonraker-websocket/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/klipper/moonraker-klippy-ipc/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
     <loc>https://onlyna.github.io/klipper/usb-gcode-concurrent-parsing/</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://onlyna.github.io/everyday/codeium/</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
@@ -98,6 +94,10 @@
   </url>
   <url>
     <loc>https://onlyna.github.io/cplusplus/unique_ptr/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://onlyna.github.io/everyday/codeium/</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
