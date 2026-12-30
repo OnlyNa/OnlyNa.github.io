@@ -12,7 +12,7 @@
   <rights>All rights reserved 2026, 枫</rights>
   <subtitle>快乐学习</subtitle>
   <title>Jeffrey's Notes</title>
-  <updated>2026-12-30T08:58:12.029Z</updated>
+  <updated>2026-12-30T09:02:29.469Z</updated>
   <entry>
     <author>
       <name>枫</name>
@@ -30,12 +30,9 @@
     <id>https://onlyna.github.io/klipper/printer-lan-mqtt-security-transport-options/</id>
     <link href="https://onlyna.github.io/klipper/printer-lan-mqtt-security-transport-options/"/>
     <published>2026-12-30T12:53:19.000Z</published>
-    <summary>
-      <![CDATA[<blockquote>
-<p><a href="/klipper/printer-lan-mqtt-security-spake2-pairing/">上篇</a>把信任建立（屏幕 PIN + SPAKE2 配对）和日常业务通信拆开，并说明了为什么 PIN+HMAC 挡不住离线]]>
-    </summary>
+    <summary>配对之后业务通道怎么走：TLS-PSK 与 SPKI 证书固定两条路线的取舍、坑与验证门槛。</summary>
     <title>3D 打印机局域网 MQTT 安全通信设计（下）：TLS-PSK 与证书固定两条路线的取舍</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -54,12 +51,9 @@
     <id>https://onlyna.github.io/everyday/rk3568-flutter-cross-compile/</id>
     <link href="https://onlyna.github.io/everyday/rk3568-flutter-cross-compile/"/>
     <published>2026-12-30T08:27:41.000Z</published>
-    <summary>
-      <![CDATA[<p>在 RK3568 这类 ARM64 嵌入式板卡上跑 Flutter，官方文档比较分散，真正落地时最容易卡在三个地方：<strong>交叉编译版本匹配、DRM 与桌面环境抢屏、屏幕旋转后的触控坐标校准</strong>。</p>
-<p>本文记录一套在 RK3568 上跑通的完]]>
-    </summary>
+    <summary>宿主机用 flutter-elinux 交叉编译 ARM64 AOT 产物，板端用 flutter-pi 走 DRM/KMS 渲染，含抢屏与触控校准。</summary>
     <title>RK3568 上运行 Flutter 实战：flutter-elinux 交叉编译与 flutter-pi 部署</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -78,12 +72,9 @@
     <id>https://onlyna.github.io/klipper/printer-lan-mqtt-security-spake2-pairing/</id>
     <link href="https://onlyna.github.io/klipper/printer-lan-mqtt-security-spake2-pairing/"/>
     <published>2026-12-16T15:31:47.000Z</published>
-    <summary>
-      <![CDATA[<blockquote>
-<p>内置 Mosquitto 的 3D 打印机（Moonraker&#x2F;Klipper 控制栈）与手机 App 做局域网直连时，怎样在不依赖云端、不自建 CA 的前提下建立可信连接？本文的方案以屏幕上的 6 位动态 PIN 为信任起点，用 SPA]]>
-    </summary>
+    <summary>不用云、不建 CA：用屏幕 6 位 PIN 做信任锚点，SPAKE2 配对挡住离线字典爆破。</summary>
     <title>3D 打印机局域网 MQTT 安全通信设计（上）：用 6 位 PIN 做 SPAKE2 配对</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -101,11 +92,9 @@
     <id>https://onlyna.github.io/2026/12/08/everyday/linux-ghost-touch-evtest/</id>
     <link href="https://onlyna.github.io/2026/12/08/everyday/linux-ghost-touch-evtest/"/>
     <published>2026-12-08T02:47:29.000Z</published>
-    <summary>
-      <![CDATA[<h1 id="记一次-Linux-设备屏幕“鬼畜”排查：用-evtest-快速软硬件定界"><a href="#记一次-Linux-设备屏幕“鬼畜”排查：用-evtest-快速软硬件定界" class="headerlink" title="记一次 Linux 设备屏幕“鬼畜”]]>
-    </summary>
+    <summary>屏幕自己乱点时，先用 evtest 分清是触摸驱动上报了假事件，还是上层应用的问题。</summary>
     <title>记一次 Linux 设备屏幕“鬼畜”排查：用 evtest 快速软硬件定界</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -122,11 +111,9 @@
     <id>https://onlyna.github.io/2026/12/04/klipper/klipper-operation-cancel-gcode-lock/</id>
     <link href="https://onlyna.github.io/2026/12/04/klipper/klipper-operation-cancel-gcode-lock/"/>
     <published>2026-12-04T09:34:23.000Z</published>
-    <summary>
-      <![CDATA[<h1 id="Klipper-软取消：如何取消占住-G-code-锁的长流程"><a href="#Klipper-软取消：如何取消占住-G-code-锁的长流程" class="headerlink" title="Klipper 软取消：如何取消占住 G-code 锁的长流]]>
-    </summary>
+    <summary>长流程占住 G-code 锁时如何安全取消：检查点、协程打断与归零状态清理。</summary>
     <title>Klipper 软取消：如何取消占住 G-code 锁的长流程</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -145,12 +132,9 @@
     <id>https://onlyna.github.io/klipper/usb-gcode-concurrent-parsing/</id>
     <link href="https://onlyna.github.io/klipper/usb-gcode-concurrent-parsing/"/>
     <published>2026-12-01T09:24:37.000Z</published>
-    <summary>
-      <![CDATA[<p>在基于 Klipper + Moonraker 的 3D 打印机上位机中，用户插上 U 盘后往往希望立刻看到文件列表、模型缩略图，以及层高、耗材用量、预计打印时间等元数据。</p>
-<p>本地磁盘上的 G-code 文件通常可以放心地扫描并持久化到本地数据库；但 <stro]]>
-    </summary>
+    <summary>U 盘大体积 G-code 并发解析的优化：元数据、队列与解析流水线怎么拆。</summary>
     <title>如何优化 U 盘大体积 G-code 的并发解析</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -167,11 +151,9 @@
     <id>https://onlyna.github.io/2026/11/30/klipper/bed-leveling-thermal-drift-model/</id>
     <link href="https://onlyna.github.io/2026/11/30/klipper/bed-leveling-thermal-drift-model/"/>
     <published>2026-11-30T08:58:19.000Z</published>
-    <summary>
-      <![CDATA[<h1 id="热床调平：温漂模型原理与不同温度下的床面补偿"><a href="#热床调平：温漂模型原理与不同温度下的床面补偿" class="headerlink" title="热床调平：温漂模型原理与不同温度下的床面补偿"></a>热床调平：温漂模型原理与不同温度下的床面]]>
-    </summary>
+    <summary>温度变化会让床面形变漂移：温漂模型原理与不同温度下的床面补偿方法。</summary>
     <title>热床调平：温漂模型原理与不同温度下的床面补偿</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -190,11 +172,9 @@
     <id>https://onlyna.github.io/klipper/moonraker-object-subscription/</id>
     <link href="https://onlyna.github.io/klipper/moonraker-object-subscription/"/>
     <published>2026-11-30T07:47:36.000Z</published>
-    <summary>
-      <![CDATA[<h1 id="1-为什么需要订阅：从轮询到推送"><a href="#1-为什么需要订阅：从轮询到推送" class="headerlink" title="1. 为什么需要订阅：从轮询到推送"></a>1. 为什么需要订阅：从轮询到推送</h1><p>上位机要实时显示喷嘴温度]]>
-    </summary>
+    <summary>Moonraker 对象订阅的状态聚合、增量推送与订阅合并机制解析。</summary>
     <title>Moonraker 对象订阅机制解析：状态聚合、增量推送与订阅合并</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -213,11 +193,9 @@
     <id>https://onlyna.github.io/klipper/qt-moonraker-reconnect-state-recovery/</id>
     <link href="https://onlyna.github.io/klipper/qt-moonraker-reconnect-state-recovery/"/>
     <published>2026-11-29T12:37:19.000Z</published>
-    <summary>
-      <![CDATA[<p>在上一篇《基于 Qt + Moonraker WebSocket 开发 Klipper 轻量控制端》中，我们已经解决了“怎么连上”的问题：用 <code>QWebSocket</code> 建立长连接、固定间隔自动重连、订阅打印对象、增量合并状态。但在量产设备的实际使用中，]]>
-    </summary>
+    <summary>打印中途断线后，Qt 上位机如何重连 Moonraker 并恢复状态而不误操作。</summary>
     <title>打印中途断线怎么办：Qt 上位机的 Moonraker 重连与状态恢复设计</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -236,11 +214,9 @@
     <id>https://onlyna.github.io/klipper/moonraker-file-metadata-queue/</id>
     <link href="https://onlyna.github.io/klipper/moonraker-file-metadata-queue/"/>
     <published>2026-11-22T13:15:00.000Z</published>
-    <summary>
-      <![CDATA[<h1 id="1-file-manager-根目录模型与文件系统监听"><a href="#1-file-manager-根目录模型与文件系统监听" class="headerlink" title="1. file_manager 根目录模型与文件系统监听"></a>1. <]]>
-    </summary>
+    <summary>Moonraker 文件管理、G-code 元数据解析与打印队列的内部机制。</summary>
     <title>Moonraker 文件管理、G-code 元数据解析与打印队列机制</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -265,7 +241,7 @@
       <![CDATA[<h1 id="1-通信接口选型：REST-vs-WebSocket"><a href="#1-通信接口选型：REST-vs-WebSocket" class="headerlink" title="1. 通信接口选型：REST vs WebSocket"></a>1. 通信接口]]>
     </summary>
     <title>基于 Qt + Moonraker WebSocket 开发 Klipper 轻量控制端</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -285,7 +261,7 @@
       <![CDATA[<h1 id="报错不能只翻译：Moonraker-错误索引器的匹配、去重、落库与重译"><a href="#报错不能只翻译：Moonraker-错误索引器的匹配、去重、落库与重译" class="headerlink" title="报错不能只翻译：Moonraker 错误索引]]>
     </summary>
     <title>报错不能只翻译：Moonraker 错误索引器的匹配、去重、落库与重译</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -310,7 +286,7 @@
       <![CDATA[<h1 id="1-组件发现机制与生命周期"><a href="#1-组件发现机制与生命周期" class="headerlink" title="1. 组件发现机制与生命周期"></a>1. 组件发现机制与生命周期</h1><p>Moonraker 采用高度模块化的 Compo]]>
     </summary>
     <title>编写 Moonraker 自定义 Component：从生命周期到 JSON-RPC 端点扩展</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -333,7 +309,7 @@
       <![CDATA[<h1 id="1-报错本质：预调度窗口与时钟同步"><a href="#1-报错本质：预调度窗口与时钟同步" class="headerlink" title="1. 报错本质：预调度窗口与时钟同步"></a>1. 报错本质：预调度窗口与时钟同步</h1><p>在 Klippe]]>
     </summary>
     <title>从 Timer too close 说起：Klipper 上下位机调度与排错指南</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -356,7 +332,7 @@
       <![CDATA[<h1 id="1-Jinja2-模板的求值时机与执行模型"><a href="#1-Jinja2-模板的求值时机与执行模型" class="headerlink" title="1. Jinja2 模板的求值时机与执行模型"></a>1. Jinja2 模板的求值时机与执行模型]]>
     </summary>
     <title>Klipper 宏系统（Jinja2）执行模型与 printer.cfg 工程化实践</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -379,7 +355,7 @@
       <![CDATA[<h1 id="1-分层架构与进程边界"><a href="#1-分层架构与进程边界" class="headerlink" title="1. 分层架构与进程边界"></a>1. 分层架构与进程边界</h1><p>在典型的 Klipper 生态部署中，上位机（Linux SBC]]>
     </summary>
     <title>Moonraker 与 Klippy 的进程间通信机制解析</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -403,7 +379,7 @@
       <![CDATA[<h2 id="问题背景"><a href="#问题背景" class="headerlink" title="问题背景"></a>问题背景</h2><p>在开发基于Qt的Linux应用程序时，经常需要通过D-Bus与NetworkManager交互来管理WiFi连接。然而，默认]]>
     </summary>
     <title>解决Qt程序中NetworkManager WiFi操作权限问题的完整指南</title>
-    <updated>2026-12-30T08:58:12.029Z</updated>
+    <updated>2026-12-30T09:02:29.469Z</updated>
   </entry>
   <entry>
     <author>
@@ -424,7 +400,7 @@
 <p>在 C++ 中，<strong>std::unique_ptr</strong> 是 C++11 引入的智能指针，用于管理动态分配的资源，提供独占所有权语义。它确保一个资源在任一时刻仅由一个指针拥有，自动释放资源，避免内存泄漏。<strong>st]]>
     </summary>
     <title>独占智能指针（std::unique_ptr）</title>
-    <updated>2026-12-30T08:58:12.028Z</updated>
+    <updated>2026-12-30T09:02:29.468Z</updated>
   </entry>
   <entry>
     <author>
@@ -445,7 +421,7 @@
 <p>在 C++ 中，智能指针（Smart Pointers）是用于管理动态分配内存的工具，可以自动释放内存，避免内存泄漏。它们在 C++11 及后续标准中通过标准库 <memory> 提供，主要包括以下三种类型：<br>C++11中提供了三种智能指针，]]>
     </summary>
     <title>共享智能指针 （std::shared_ptr）</title>
-    <updated>2026-12-30T08:58:12.028Z</updated>
+    <updated>2026-12-30T09:02:29.468Z</updated>
   </entry>
   <entry>
     <author>
@@ -466,6 +442,6 @@
 <p>C++11 为我们带来了许多极大提升代码可读性与开发效率的新特性，其中之一就是 基于范围的 for 循环（range-based for loop）。它让我们在遍历容器（如数组、std::vector、std::map 等）时，不再需要写复杂的下标]]>
     </summary>
     <title>基于范围的for循环</title>
-    <updated>2026-12-30T08:58:12.028Z</updated>
+    <updated>2026-12-30T09:02:29.468Z</updated>
   </entry>
 </feed>
