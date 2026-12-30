@@ -94,13 +94,13 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://onlyna.github.io/images/site/logo.png">
 <meta property="article:published_time" content="2026-12-30T12:53:19.000Z">
-<meta property="article:modified_time" content="2026-12-30T08:47:26.256Z">
+<meta property="article:modified_time" content="2026-12-30T08:58:12.029Z">
 <meta property="article:author" content="枫">
-<meta property="article:tag" content="Moonraker">
 <meta property="article:tag" content="MQTT">
+<meta property="article:tag" content="Moonraker">
 <meta property="article:tag" content="Mosquitto">
-<meta property="article:tag" content="局域网安全">
 <meta property="article:tag" content="TLS">
+<meta property="article:tag" content="局域网安全">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://onlyna.github.io/images/site/logo.png">
     
@@ -184,7 +184,7 @@
     
     
     
-<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Jeffrey's Notes" type="application/atom+xml">
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="Jeffrey's Notes" type="application/atom+xml">
 </head>
 
 
@@ -622,8 +622,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-30 16:47:26</span>
-            <span class="mobile">2026-12-30 16:47:26</span>
+            <span class="desktop">2026-12-30 16:58:12</span>
+            <span class="mobile">2026-12-30 16:58:12</span>
             <span class="hover-info">更新</span>
         </span>
     
@@ -838,7 +838,7 @@
 </tr>
 </tbody></table>
 <h1 id="4-纵深防御：Topic-ACL、凭证生命周期与物理安全"><a href="#4-纵深防御：Topic-ACL、凭证生命周期与物理安全" class="headerlink" title="4. 纵深防御：Topic ACL、凭证生命周期与物理安全"></a>4. 纵深防御：Topic ACL、凭证生命周期与物理安全</h1><p>加密通道解决窃听与篡改，但合法授权的客户端仍可能越权，攻击者也可能绕道。消息权限、凭证生命周期、物理控制这三层还要各自设防。</p>
-<h2 id="4-1-身份强绑定与-Topic-ACL-矩阵"><a href="#4-1-身份强绑定与-Topic-ACL-矩阵" class="headerlink" title="4.1 身份强绑定与 Topic ACL 矩阵"></a>4.1 身份强绑定与 Topic ACL 矩阵</h2><p>假设业务沿用 <code>&#123;device_id&#125;/v1/</code> 前缀，不同手机 App 绑定后应拥有独立的 <code>client_id</code>（如 <code>app_001</code>、<code>app_002</code>），并在 Broker 侧严格执行最小权限访问控制表（ACL）：</p>
+<h2 id="4-1-身份强绑定与-Topic-ACL-矩阵"><a href="#4-1-身份强绑定与-Topic-ACL-矩阵" class="headerlink" title="4.1 身份强绑定与 Topic ACL 矩阵"></a>4.1 身份强绑定与 Topic ACL 矩阵</h2><p>假设业务沿用 <code>{device_id}/v1/</code> 前缀，不同手机 App 绑定后应拥有独立的 <code>client_id</code>（如 <code>app_001</code>、<code>app_002</code>），并在 Broker 侧严格执行最小权限访问控制表（ACL）：</p>
 <table>
 <thead>
 <tr>
@@ -855,25 +855,25 @@
 <td align="left">允许 App 感知设备在线状态，禁止伪造设备离线</td>
 </tr>
 <tr>
-<td align="left"><code>rpc/request/&#123;client_id&#125;</code></td>
+<td align="left"><code>rpc/request/{client_id}</code></td>
 <td align="left"><strong>仅发布自己的</strong></td>
 <td align="left">订阅</td>
 <td align="left">隔离控制指令输入通道</td>
 </tr>
 <tr>
-<td align="left"><code>rpc/response/&#123;client_id&#125;</code></td>
+<td align="left"><code>rpc/response/{client_id}</code></td>
 <td align="left"><strong>仅订阅自己的</strong></td>
 <td align="left">发布</td>
 <td align="left">防止其他已绑定客户端窥探指令回执</td>
 </tr>
 <tr>
-<td align="left"><code>state/snapshot/&#123;client_id&#125;</code></td>
+<td align="left"><code>state/snapshot/{client_id}</code></td>
 <td align="left"><strong>仅订阅自己的</strong></td>
 <td align="left">发布</td>
 <td align="left">隔离全量状态快照</td>
 </tr>
 <tr>
-<td align="left"><code>state/update/&#123;client_id&#125;</code></td>
+<td align="left"><code>state/update/{client_id}</code></td>
 <td align="left"><strong>仅订阅自己的</strong></td>
 <td align="left">发布</td>
 <td align="left">隔离增量状态推送</td>
@@ -891,7 +891,7 @@
 <td align="left">防止泄露 Broker 运行指标与在线客户端列表</td>
 </tr>
 </tbody></table>
-<p><strong>关键防冒用约束</strong>：<code>&#123;client_id&#125;</code> 与 ACL 身份的映射必须由 Broker 根据 TLS 层验证通过的 PSK Identity（方案 A）或认证通过的 Token（方案 B）强制绑定，绝不能轻信客户端在 MQTT <code>CONNECT</code> 里自报的 <code>ClientIdentifier</code>。这里有个实现层面的硬骨头：Mosquitto 自带 <code>acl_file</code> 的 <code>%c</code> 模式恰恰是按客户端自报的 Client ID 做匹配，stock 配置做不到上面要求的强制绑定。要实现它，需要动态安全插件或自写 Auth Plugin，在认证阶段把用户名与允许的 Client ID、Topic 前缀一起校验。</p>
+<p><strong>关键防冒用约束</strong>：<code>{client_id}</code> 与 ACL 身份的映射必须由 Broker 根据 TLS 层验证通过的 PSK Identity（方案 A）或认证通过的 Token（方案 B）强制绑定，绝不能轻信客户端在 MQTT <code>CONNECT</code> 里自报的 <code>ClientIdentifier</code>。这里有个实现层面的硬骨头：Mosquitto 自带 <code>acl_file</code> 的 <code>%c</code> 模式恰恰是按客户端自报的 Client ID 做匹配，stock 配置做不到上面要求的强制绑定。要实现它，需要动态安全插件或自写 Auth Plugin，在认证阶段把用户名与允许的 Client ID、Topic 前缀一起校验。</p>
 <h2 id="4-2-PIN-与绑定凭证生命周期"><a href="#4-2-PIN-与绑定凭证生命周期" class="headerlink" title="4.2 PIN 与绑定凭证生命周期"></a>4.2 PIN 与绑定凭证生命周期</h2><p>凭证生命周期状态机：</p>
 <div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">出厂 / 恢复出厂 ─▶ 未配对</span><br><span class="line">未配对 ──用户在屏幕开启配对窗口──▶ 配对中</span><br><span class="line">配对中 ──认证失败（累计 &lt; 5 次）──▶ 配对中</span><br><span class="line">配对中 ──5 分钟超时 / 失败满 5 次 / 手动取消──▶ 未配对</span><br><span class="line">配对中 ──SPAKE2 双向确认 + 授权注册成功（PIN 原子失效）──▶ 已绑定</span><br><span class="line">已绑定 ──MQTTS 握手 + 身份/ACL 校验成功──▶ 已连接</span><br><span class="line">已连接 ──正常断开──▶ 已绑定（凭安全存储的凭证自动重连）</span><br><span class="line">已连接 / 已绑定 ──用户解绑或撤销──▶ 已撤销</span><br><span class="line">已撤销 ──清理凭证、踢下线、清除持久会话──▶ 未配对</span><br></pre></td></tr></table></figure></div>
 
@@ -938,7 +938,7 @@
         
             <li>
                 <strong>更新于
-                    :</strong> 2026-12-30 16:47:26
+                    :</strong> 2026-12-30 16:58:12
             </li>
         
         <li>
@@ -1049,7 +1049,7 @@
                     </span>
                     
                         <span>
-                            共 68.7k 字
+                            共 68.6k 字
                         </span>
                     
                 </p>

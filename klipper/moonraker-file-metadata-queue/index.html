@@ -94,13 +94,13 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://onlyna.github.io/images/site/logo.png">
 <meta property="article:published_time" content="2026-11-22T13:15:00.000Z">
-<meta property="article:modified_time" content="2026-12-30T08:47:26.256Z">
+<meta property="article:modified_time" content="2026-12-30T08:58:12.029Z">
 <meta property="article:author" content="枫">
-<meta property="article:tag" content="Klipper">
 <meta property="article:tag" content="G-code">
+<meta property="article:tag" content="Klipper">
 <meta property="article:tag" content="Moonraker">
-<meta property="article:tag" content="文件管理">
 <meta property="article:tag" content="打印队列">
+<meta property="article:tag" content="文件管理">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://onlyna.github.io/images/site/logo.png">
     
@@ -184,7 +184,7 @@
     
     
     
-<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Jeffrey's Notes" type="application/atom+xml">
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="Jeffrey's Notes" type="application/atom+xml">
 </head>
 
 
@@ -622,8 +622,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-30 16:47:26</span>
-            <span class="mobile">2026-12-30 16:47:26</span>
+            <span class="desktop">2026-12-30 16:58:12</span>
+            <span class="mobile">2026-12-30 16:58:12</span>
             <span class="hover-info">更新</span>
         </span>
     
@@ -701,7 +701,7 @@
 
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
-			<h1 id="1-file-manager-根目录模型与文件系统监听"><a href="#1-file-manager-根目录模型与文件系统监听" class="headerlink" title="1. file_manager 根目录模型与文件系统监听"></a>1. <code>file_manager</code> 根目录模型与文件系统监听</h1><p>在 Klipper 生态中，切片文件上传、配置文件在线编辑、日志下载等操作并非直接读写宿主机任意路径，而是由 Moonraker 的 <code>file_manager</code> 组件统一以<strong>虚拟根目录（Root）</strong>的形式对外提供沙箱化访问。</p>
+			<h1 id="1-file-manager-根目录模型与文件系统监听"><a href="#1-file-manager-根目录模型与文件系统监听" class="headerlink" title="1. file_manager 根目录模型与文件系统监听"></a>1. <code>file_manager</code> 根目录模型与文件系统监听</h1><p>在 Klipper 生态中，切片文件上传、配置文件在线编辑、日志下载等操作并非直接读写宿主机任意路径，而是由 Moonraker 的 <code>file_manager</code> 组件统一以**虚拟根目录（Root）**的形式对外提供沙箱化访问。</p>
 <h2 id="1-1-核心根目录与权限隔离"><a href="#1-1-核心根目录与权限隔离" class="headerlink" title="1.1 核心根目录与权限隔离"></a>1.1 核心根目录与权限隔离</h2><table>
 <thead>
 <tr>
@@ -737,7 +737,7 @@
 </tr>
 </tbody></table>
 <p><code>file_manager</code> 在接收客户端路径请求时，会做严格的路径规范化与越权校验（防止 <code>../</code> 目录穿越），并将虚拟路径映射到对应的物理根目录。</p>
-<h2 id="1-2-基于-inotify-的文件变更同步"><a href="#1-2-基于-inotify-的文件变更同步" class="headerlink" title="1.2 基于 inotify 的文件变更同步"></a>1.2 基于 <code>inotify</code> 的文件变更同步</h2><p>除通过 Moonraker HTTP API 上传或删除文件外，用户还可能通过 SFTP、SCP 或 Samba 直接向 <code>gcodes</code> 目录拷贝文件。Moonraker 使用 Linux 内核的 **<code>inotify</code>**（<code>inotify_simple</code>）机制实时监控已注册根目录：</p>
+<h2 id="1-2-基于-inotify-的文件变更同步"><a href="#1-2-基于-inotify-的文件变更同步" class="headerlink" title="1.2 基于 inotify 的文件变更同步"></a>1.2 基于 <code>inotify</code> 的文件变更同步</h2><p>除通过 Moonraker HTTP API 上传或删除文件外，用户还可能通过 SFTP、SCP 或 Samba 直接向 <code>gcodes</code> 目录拷贝文件。Moonraker 使用 Linux 内核的 <strong><code>inotify</code></strong>（<code>inotify_simple</code>）机制实时监控已注册根目录：</p>
 <ol>
 <li>当外部向 <code>gcodes/</code> 写入新 <code>.gcode</code> 文件并触发 <code>IN_CLOSE_WRITE</code> 或 <code>IN_MOVED_TO</code> 事件时，<code>file_manager</code> 会捕获变更。</li>
 <li>若属于 <code>gcodes</code> 目录下的切片文件，立即触发异步元数据提取任务。</li>
@@ -815,7 +815,7 @@
         
             <li>
                 <strong>更新于
-                    :</strong> 2026-12-30 16:47:26
+                    :</strong> 2026-12-30 16:58:12
             </li>
         
         <li>
@@ -938,7 +938,7 @@
                     </span>
                     
                         <span>
-                            共 68.7k 字
+                            共 68.6k 字
                         </span>
                     
                 </p>

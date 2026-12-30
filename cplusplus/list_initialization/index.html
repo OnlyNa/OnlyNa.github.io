@@ -180,7 +180,7 @@
     
     
     
-<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Jeffrey's Notes" type="application/atom+xml">
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="Jeffrey's Notes" type="application/atom+xml">
 </head>
 
 
@@ -657,7 +657,7 @@
     
     
         <span class="article-wordcount article-meta-item">
-            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>702 字</span>
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>696 字</span>
         </span>
     
     
@@ -682,7 +682,7 @@
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
 			<h1 id="C-11-列表初始化"><a href="#C-11-列表初始化" class="headerlink" title="C++11 列表初始化"></a>C++11 列表初始化</h1><blockquote>
-<p><strong>C++11</strong> 让花括号 <code>&#123;&#125;</code> 不再只是数组初始化工具，而是变成了一种更统一的初始化方式。它通常被叫做<code>列表初始化</code>，也有人直接叫它<code>花括号初始化</code>。</p>
+<p><strong>C++11</strong> 让花括号 <code>{}</code> 不再只是数组初始化工具，而是变成了一种更统一的初始化方式。它通常被叫做<code>列表初始化</code>，也有人直接叫它<code>花括号初始化</code>。</p>
 </blockquote>
 <h2 id="1-为什么它很常用？"><a href="#1-为什么它很常用？" class="headerlink" title="1. 为什么它很常用？"></a>1. 为什么它很常用？</h2><p>在 <strong>C++11</strong> 之前，不同对象的初始化写法比较分散：</p>
 <div class="code-container" data-rel="Cpp"><figure class="iseeu highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line"><span class="type">int</span> arr[<span class="number">3</span>] = &#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line">std::vector&lt;<span class="type">int</span>&gt; v;</span><br><span class="line">v.<span class="built_in">push_back</span>(<span class="number">1</span>);</span><br></pre></td></tr></table></figure></div>
@@ -709,8 +709,8 @@
 <div class="code-container" data-rel="Cpp"><figure class="iseeu highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">v1</span><span class="params">(<span class="number">3</span>, <span class="number">10</span>)</span></span>; <span class="comment">// 3 个 10</span></span><br><span class="line">std::vector&lt;<span class="type">int</span>&gt; v2&#123;<span class="number">3</span>, <span class="number">10</span>&#125;; <span class="comment">// 两个元素：3 和 10</span></span><br></pre></td></tr></table></figure></div>
 
 <p>这个区别非常常见，也很容易踩坑。</p>
-<h3 id="5-2-不要机械地把所有初始化都替换成"><a href="#5-2-不要机械地把所有初始化都替换成" class="headerlink" title="5.2 不要机械地把所有初始化都替换成 {}"></a>5.2 不要机械地把所有初始化都替换成 {}</h3><p>虽然花括号很现代，但不是说所有场景都必须统一改成 <code>&#123;&#125;</code>。<br>如果某个类型在括号和花括号下语义不同，还是应该选更清楚的那种写法。</p>
-<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>列表初始化是 <strong>C++11</strong> 里非常常用的一项基础特性。它让初始化语法更统一，同时还能避免一些窄化转换问题。<br>日常写代码时，基本类型、容器、类对象都很适合用它，但像 <code>vector(3, 10)</code> 和 <code>vector&#123;3, 10&#125;</code> 这种语义差异，还是要特别留意。</p>
+<h3 id="5-2-不要机械地把所有初始化都替换成"><a href="#5-2-不要机械地把所有初始化都替换成" class="headerlink" title="5.2 不要机械地把所有初始化都替换成 {}"></a>5.2 不要机械地把所有初始化都替换成 {}</h3><p>虽然花括号很现代，但不是说所有场景都必须统一改成 <code>{}</code>。<br>如果某个类型在括号和花括号下语义不同，还是应该选更清楚的那种写法。</p>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>列表初始化是 <strong>C++11</strong> 里非常常用的一项基础特性。它让初始化语法更统一，同时还能避免一些窄化转换问题。<br>日常写代码时，基本类型、容器、类对象都很适合用它，但像 <code>vector(3, 10)</code> 和 <code>vector{3, 10}</code> 这种语义差异，还是要特别留意。</p>
 
 		</div>
 
@@ -820,7 +820,7 @@
                     </span>
                     
                         <span>
-                            共 68.7k 字
+                            共 68.6k 字
                         </span>
                     
                 </p>
