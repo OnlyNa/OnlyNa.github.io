@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="C++,C++11,C++14,C++17,Vue3,JavaScript,Python,Django,FastAPI,Electron">
+    
+    
+    <meta name="author" content="枫">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    
+    
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://onlyna.github.io/klipper/printer-lan-mqtt-security-transport-options/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="Jeffrey&#39;s Notes - C++、Qt、Python、Vue3 技术学习笔记与日常编码经验">
+<meta property="og:type" content="article">
+<meta property="og:title" content="3D 打印机局域网 MQTT 安全通信设计（下）：TLS-PSK 与证书固定两条路线的取舍">
+<meta property="og:url" content="https://onlyna.github.io/klipper/printer-lan-mqtt-security-transport-options/index.html">
+<meta property="og:site_name" content="Jeffrey&#39;s Notes">
+<meta property="og:description" content="Jeffrey&#39;s Notes - C++、Qt、Python、Vue3 技术学习笔记与日常编码经验">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://onlyna.github.io/images/site/logo.png">
+<meta property="article:published_time" content="2026-12-30T12:53:19.000Z">
+<meta property="article:modified_time" content="2026-12-30T08:11:52.593Z">
+<meta property="article:author" content="枫">
+<meta property="article:tag" content="Moonraker">
+<meta property="article:tag" content="MQTT">
+<meta property="article:tag" content="Mosquitto">
+<meta property="article:tag" content="局域网安全">
+<meta property="article:tag" content="TLS">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://onlyna.github.io/images/site/logo.png">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/images/site/favicon.ico" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/site/favicon.ico">
+    <meta name="theme-color" content="#425AEF">
+    <link rel="shortcut icon" href="/images/site/favicon.ico">
+    <!--- Page Info-->
+    
+    <title>
+        
+            3D 打印机局域网 MQTT 安全通信设计（下）：TLS-PSK 与证书固定两条路线的取舍 | Jeffrey&#39;s Notes
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    <script data-swup-reload-script>var _hmt = _hmt || []; (function() { var hm = document.createElement("script"); hm.src = "https://hm.baidu.com/hm.js?04778b0ec01413f4c939eb9e9c07c4a2"; var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(hm, s); })();</script>
+                
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"onlyna.github.io","root":"/","language":"zh-CN","path":"search.json"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.6,"image_border_radius":"14px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"3.2rem","h2":"2.4rem","h3":"1.9rem","h4":"1.6rem","h5":"1.4rem","h6":"1.3rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":true,"auto":false,"list":["C++ 工程师"]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"vs2015"},"font":{"enable":false,"family":null,"url":null}},"toc":{"enable":true,"max_depth":3,"number":true,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":true,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-light.webp","skip_dirs":[]}},"colors":{"primary":"#425AEF","secondary":null,"default_mode":"light"},"global":{"fonts":{"chinese":{"enable":false,"family":null,"url":null},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1000px","sidebar_width":"210px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":false,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/images/site/logo.png","description":"Jeffrey's Notes - C++、Qt、Python、Vue3 技术学习笔记与日常编码经验"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/wallhaven-wqery6-light.webp","dark":"/images/wallhaven-wqery6-dark.webp"},"title":"Jeffrey's Notes","subtitle":{"text":["慢一点，但别停下来"],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn"},"typing_speed":100,"backing_speed":80,"starting_delay":500,"backing_delay":1500,"loop":true,"smart_backspace":true},"text_color":{"light":"#fff","dark":"#d1d1b6"},"text_style":{"title_size":"2.8rem","subtitle_size":"1.5rem","line_height":1.2},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/OnlyNa"},{"icon":"fa-solid fa-at","url":"hjf0417@qq.com"},{"icon":"fa-solid fa-rss","url":"/atom.xml"},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":true},"aplayer":{"enable":false,"type":"fixed","audios":[{"name":null,"artist":null,"url":null,"cover":null,"lrc":null}]},"mermaid":{"enable":false,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#425AEF","right":"#367df7","transparency":35},"width":{"home":"1200px","pages":"1000px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"},"专栏":{"icon":"fa-regular fa-book","submenus":{"C++":"/cplusplus/","日常":"/everyday/"}},"文章":{"icon":"fa-regular fa-folder-open","submenus":{"归档":"/archives/","分类":"/categories/","标签":"/tags/"}},"关于":{"icon":"fa-regular fa-user","submenus":{"关于本人":"/about/","随便逛逛":"/random/"}}},"search":{"enable":true,"preload":false}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"info","announcement":"欢迎来看我的博客鸭~","show_on_mobile":true,"links":{"归档":{"path":"/archives/","icon":"fa-regular fa-archive"},"分类":{"path":"/categories/","icon":"fa-regular fa-folder"},"标签":{"path":"/tags/","icon":"fa-regular fa-tags"},"日常":{"path":"/everyday/","icon":"fa-regular fa-lightbulb"}}},"article_date_format":"YYYY-MM-DD","excerpt_length":200,"categories":{"enable":true,"limit":3},"tags":{"enable":true,"limit":3}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-heart fa-beat\" style=\"--fa-animation-duration: 0.5s; color: #f54545\"></i>","start":"2022/11/02 00:00:00","statistics":true,"customize":null,"icp":{"enable":false,"number":null,"url":null}},"footerStart":"2022/11/02 00:00:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"};
+    window.i18n = {"search":"站内搜索您需要的内容...","toc":"目录","prev":"上一页","next":"下一页","prev_posts":"上一篇","next_posts":"下一篇","page":"第 %d 页","recent_posts":"最新文章","share":"分享","powered_by":"由 %s 驱动","theme":"主题","rss_feed":"RSS Feed","category":"分类","categories":"分类","tag":"标签","tags":"标签","post":"文章","posts":"文章","tagcloud":"标签云","comment":"评论","comments":"评论","top":"置顶","sticky":"置顶","go-back-home":"回到首页","masonry_loading":"照片加载中...","image_viewer":"图片查看器","close":"关闭","exif":{"title":"EXIF","cards":{"camera":"相机","lens":"镜头","exposure":"曝光","other":"其他"},"fields":{"make":"品牌","model":"机型","date_taken":"拍摄时间","lens_model":"镜头","focal_length":"焦距","focus_mode":"对焦模式","shutter":"快门","aperture":"光圈","iso":"感光度","exposure_program":"曝光程序","exposure_compensation":"曝光补偿","metering_mode":"测光模式","flash":"闪光灯","white_balance":"白平衡","latitude":"纬度","longitude":"经度","altitude":"海拔"},"status":{"loading":"加载中...","no_exif":"无 EXIF 信息","library_missing":"EXIF 库未加载","image_source_missing":"图片地址不可用","unavailable":"EXIF 不可用（可能被 CORS 阻止或缺少元数据）","flag_unavailable":"EXIF 不可用"}},"home":"首页","archive":"归档","archives":"归档","about":"关于","links":"链接","link":"链接","friends":"友情链接","friend":"友情链接","timeline":"时间轴","shuoshuo":"说说","bookmarks":"书签","site_uv":"访问人数","site_pv":"总访问量","read_more":"阅读全文","wordcount":"字","min2read":"分钟","changelog":"更新日志","status":"状态","runtime":"博客已运行","days":"天","hours":"小时","minutes":"分钟","seconds":"秒","optimized_by":"并由 Evan 进行优化","rights":"版权所有","site_posts":"共撰写了 %s 篇文章","site_wordcount":"共 %s 字","copyright":{"title":"标题","author":"作者","link":"链接","create_time":"创建于","update_time":"更新于","license_title":"版权声明","license_content":"本文章采用 %s 进行许可。","all_rights_reserved":"版权所有 &#169 %s，禁止转载。","public_domain":"本文为公有领域作品，可自由转载、引用。"},"ago":{"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"},"create_time":"创建","update_time":"更新","expired":"这篇文章最后更新于 %s 天前，内容可能已经过时。"};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Jeffrey's Notes" type="application/atom+xml">
+</head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+                <a class="logo-image h-8 w-8 sm:w-10 sm:h-10 mr-3" href="/">
+                    <img src="/images/site/logo.png" class="w-full h-full rounded-xs">
+                </a>
+            
+            <a class="logo-title" href="/">
+                
+                Jeffrey&#39;s Notes
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/"
+                                        >
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    首页
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="has-dropdown"
+                                   href="#"
+                                        onClick=&#34;return false;&#34;>
+                                    <i class="fa-regular fa-book fa-fw"></i>
+                                    专栏
+                                    <i class="fa-solid fa-chevron-down fa-fw"></i>
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                                    <ul class="sub-menu">
+                                        
+                                            <li>
+                                                <a href="/cplusplus/">
+                                                    C++
+                                                </a>
+                                            </li>
+                                        
+                                            <li>
+                                                <a href="/everyday/">
+                                                    日常
+                                                </a>
+                                            </li>
+                                        
+                                    </ul>
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="has-dropdown"
+                                   href="#"
+                                        onClick=&#34;return false;&#34;>
+                                    <i class="fa-regular fa-folder-open fa-fw"></i>
+                                    文章
+                                    <i class="fa-solid fa-chevron-down fa-fw"></i>
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                                    <ul class="sub-menu">
+                                        
+                                            <li>
+                                                <a href="/archives/">
+                                                    归档
+                                                </a>
+                                            </li>
+                                        
+                                            <li>
+                                                <a href="/categories/">
+                                                    分类
+                                                </a>
+                                            </li>
+                                        
+                                            <li>
+                                                <a href="/tags/">
+                                                    标签
+                                                </a>
+                                            </li>
+                                        
+                                    </ul>
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="has-dropdown"
+                                   href="#"
+                                        onClick=&#34;return false;&#34;>
+                                    <i class="fa-regular fa-user fa-fw"></i>
+                                    关于
+                                    <i class="fa-solid fa-chevron-down fa-fw"></i>
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                                    <ul class="sub-menu">
+                                        
+                                            <li>
+                                                <a href="/about/">
+                                                    关于本人
+                                                </a>
+                                            </li>
+                                        
+                                            <li>
+                                                <a href="/random/">
+                                                    随便逛逛
+                                                </a>
+                                            </li>
+                                        
+                                    </ul>
+                                
+                            </li>
+                    
+                    
+                        <li class="navbar-item search search-popup-trigger">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </li>
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                    <div class="icon-item search search-popup-trigger"><i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                
+                <div class="icon-item navbar-bar">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/"
+                        >
+                            <span>
+                                首页
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item-sub text-base my-1.5 flex flex-col w-full">
+                        
+                        <div class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary cursor-pointer text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                             navbar-data-toggle="submenu-专栏"
+                        >
+                            <span>
+                                专栏
+                            </span>
+                            
+                                <i class="fa-solid fa-chevron-right fa-sm fa-fw transition-all"></i>
+                            
+                        </div>
+                        
+
+                        
+                            <div class="flex-col items-start px-2 py-2 hidden" data-target="submenu-专栏">
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/cplusplus/">C++</a>
+                                    </div>
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/everyday/">日常</a>
+                                    </div>
+                                
+                            </div>
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item-sub text-base my-1.5 flex flex-col w-full">
+                        
+                        <div class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary cursor-pointer text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                             navbar-data-toggle="submenu-文章"
+                        >
+                            <span>
+                                文章
+                            </span>
+                            
+                                <i class="fa-solid fa-chevron-right fa-sm fa-fw transition-all"></i>
+                            
+                        </div>
+                        
+
+                        
+                            <div class="flex-col items-start px-2 py-2 hidden" data-target="submenu-文章">
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/archives/">归档</a>
+                                    </div>
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/categories/">分类</a>
+                                    </div>
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/tags/">标签</a>
+                                    </div>
+                                
+                            </div>
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item-sub text-base my-1.5 flex flex-col w-full">
+                        
+                        <div class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary cursor-pointer text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                             navbar-data-toggle="submenu-关于"
+                        >
+                            <span>
+                                关于
+                            </span>
+                            
+                                <i class="fa-solid fa-chevron-right fa-sm fa-fw transition-all"></i>
+                            
+                        </div>
+                        
+
+                        
+                            <div class="flex-col items-start px-2 py-2 hidden" data-target="submenu-关于">
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/about/">关于本人</a>
+                                    </div>
+                                
+                                    <div class="drawer-navbar-item text-base flex flex-col justify-center items-start hover:underline active:underline hover:underline-offset-1 rounded-3xl">
+                                        <a class=" text-third-text-color text-xl"
+                                           href="/random/">随便逛逛</a>
+                                    </div>
+                                
+                            </div>
+                        
+                    </li>
+            
+
+            
+            
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/archives/"
+                        >
+                            <span>归档</span>
+                            <i class="fa-regular fa-archive fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/categories/"
+                        >
+                            <span>分类</span>
+                            <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/tags/"
+                        >
+                            <span>标签</span>
+                            <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/everyday/"
+                        >
+                            <span>日常</span>
+                            <i class="fa-regular fa-lightbulb fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">44</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">7</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">56</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			
+			
+			<img src="/images/klipper/printer-lan-mqtt-security-transport-options.png" alt="3D 打印机局域网 MQTT 安全通信设计（下）：TLS-PSK 与证书固定两条路线的取舍" class="w-full h-60 sm:h-72 md:h-80 object-cover sm:rounded-t-large dark:brightness-75" />
+			
+			<div class="w-full flex items-center absolute bottom-0 justify-start">
+				<h1 class="article-title-cover text-center mx-6 my-6 text-second-text-color bg-background-color-transparent px-4 py-3 text-3xl sm:text-4xl md:text-5xl font-semibold backdrop-blur-lg rounded-xl border border-border-color ">3D 打印机局域网 MQTT 安全通信设计（下）：TLS-PSK 与证书固定两条路线的取舍</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="https://bu.dusays.com/2023/04/27/64496e511b09c.jpg">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">枫</span>
+					
+					<span class="author-label ml-1.5 text-xs px-2 py-0.5 rounded-small text-third-text-color border border-shadow-color-1">C++ 工程师</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2026-12-30 20:53:19</span>
+        <span class="mobile">2026-12-30 20:53:19</span>
+        <span class="hover-info">创建</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-12-30 16:11:52</span>
+            <span class="mobile">2026-12-30 16:11:52</span>
+            <span class="hover-info">更新</span>
+        </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/Klipper/">Klipper</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/tags/Moonraker/">Moonraker</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/MQTT/">MQTT</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/Mosquitto/">Mosquitto</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E5%B1%80%E5%9F%9F%E7%BD%91%E5%AE%89%E5%85%A8/">局域网安全</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/TLS/">TLS</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+        <span class="article-wordcount article-meta-item">
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>4k 字</span>
+        </span>
+    
+    
+        <span class="article-min2read article-meta-item">
+            <i class="fa-regular fa-clock"></i>&nbsp;<span>14 分钟</span>
+        </span>
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<blockquote>
+<p><a href="/klipper/printer-lan-mqtt-security-spake2-pairing/">上篇</a>把信任建立（屏幕 PIN + SPAKE2 配对）和日常业务通信拆开，并说明了为什么 PIN+HMAC 挡不住离线字典爆破。本篇接着讨论配对之后业务通道怎么走：方案 A 是 PAKE + TLS-PSK，方案 B 是 SPKI 证书固定 + Token。本篇把两条路线的取舍、各自的坑，以及落地前必须先过的验证门槛逐项拆开。</p>
+</blockquote>
+<h1 id="1-方案-A（设计首选）：PAKE-TLS-PSK"><a href="#1-方案-A（设计首选）：PAKE-TLS-PSK" class="headerlink" title="1. 方案 A（设计首选）：PAKE + TLS-PSK"></a>1. 方案 A（设计首选）：PAKE + TLS-PSK</h1><p>方案 A 是最纯粹的无证书路线：首次配对通过 SPAKE2 双向确认后，App 与打印机各自用 HKDF 在本地派生出同一份 32 字节（256-bit）PSK，打印机为该 App 实例分配唯一标识（如 <code>app_001</code>）。后续连接直接用 TLS-PSK 建立 MQTTS 通道，全程不需要 X.509 证书。PSK 不上网传输，这是它在设计上最干净的一点。</p>
+<h2 id="1-1-Mosquitto-服务端配置示意"><a href="#1-1-Mosquitto-服务端配置示意" class="headerlink" title="1.1 Mosquitto 服务端配置示意"></a>1.1 Mosquitto 服务端配置示意</h2><p>打印机侧以 Mosquitto 为例，TLS-PSK 监听器的核心配置大致如下。不同 Mosquitto 版本的动态安全插件与 listener 作用域语法有差异，套用时先对着目标版本核一遍：</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">listener 8883</span><br><span class="line">psk_hint printer-lan</span><br><span class="line">psk_file /etc/mosquitto/psk.txt</span><br><span class="line">use_identity_as_username true</span><br><span class="line">allow_anonymous false</span><br><span class="line"># ACL 文件或动态认证插件按目标 Mosquitto 版本配置</span><br></pre></td></tr></table></figure></div>
+
+<p>对应的 <code>psk.txt</code> 采用 <code>identity:hex_key</code> 格式。文件权限限制为 <code>0600</code>，写入时用“写临时文件 + <code>rename</code>”原子替换，防止半写状态损坏配置。下面两把钥匙是随手写的测试值，绝不能带到任何真实设备上：</p>
+<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">app_001:00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff</span><br><span class="line">app_002:ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100</span><br></pre></td></tr></table></figure></div>
+
+<p>配置中的 <code>use_identity_as_username true</code> 是实现权限隔离的关键桥梁——它把 TLS 握手层验证通过的 <code>PSK Identity</code> 直接映射为 MQTT 层的用户名，供后续 ACL 规则校验使用。</p>
+<h2 id="1-2-方案-A-的三个坑"><a href="#1-2-方案-A-的三个坑" class="headerlink" title="1.2 方案 A 的三个坑"></a>1.2 方案 A 的三个坑</h2><ol>
+<li><strong>强制前向保密与禁用 0-RTT</strong>：不能因为配置文件写了 TLS 1.3 就认为万事大吉。必须抓包与日志确认实际协商出了带临时 Diffie-Hellman 的套件（如 TLS 1.3 <code>psk_dhe_ke</code> 或 TLS 1.2 <code>ECDHE-PSK</code>），避免长期 PSK 一旦泄露导致历史抓包被全部解密；同时<strong>必须关闭 TLS 0-RTT 早期数据</strong>用于控制指令，防止重放攻击。</li>
+<li><strong>动态凭证热重载与“撤销即踢下线”</strong>：绑定新手机或解绑旧手机不能靠重启 Mosquitto——重启会中断正在进行的打印任务。目标版本是否支持 <code>SIGHUP</code> 热重载 <code>psk_file</code>、还是必须走 Auth Plugin 管理密钥，要先确认清楚。更关键的是：从文件删除 PSK 只能阻止新连接，解绑时必须由控制面主动断开该 <code>identity</code> 的现有长连接，并清理其持久会话。</li>
+<li><strong>跨端 SDK 生态天花板</strong>：OpenSSL 和 Mosquitto 原生支持 TLS-PSK，但移动端跨平台生态不一定买账。以 Flutter 为例，Dart 标准库 <code>SecureSocket.connect</code> 的公开 API 只暴露基于 X.509 证书的 <code>SecurityContext</code> 与 <code>onBadCertificate</code> 回调，没有暴露 TLS-PSK 密钥参数。强行在 Flutter 里走方案 A，就要放弃现成的纯 Dart MQTT 库，通过 <code>dart:ffi</code> 或 MethodChannel 桥接原生库（如 <code>libmosquitto</code> &#x2F; <code>mbedTLS</code> &#x2F; <code>OpenSSL</code>），自己维护双端构建与状态机。这一条很可能直接决定选型，所以验证顺序上它排在最前面。</li>
+</ol>
+<h1 id="2-方案-B（兼容备选）：SPKI-证书固定-高强度-Token"><a href="#2-方案-B（兼容备选）：SPKI-证书固定-高强度-Token" class="headerlink" title="2. 方案 B（兼容备选）：SPKI 证书固定 + 高强度 Token"></a>2. 方案 B（兼容备选）：SPKI 证书固定 + 高强度 Token</h1><p>如果 TLS-PSK 接入移动端 SDK 的成本过高，方案 B 是兼容性更好的替代：</p>
+<p>保留 SPAKE2 建立初始信任，在配对收尾阶段通过 SPAKE2 派生的安全通道，向 App 加密交付打印机的自签名设备证书 SPKI 公钥指纹，以及一个 32 字节随机 <code>Token</code>。后续日常连接走常规证书 TLS + MQTT 用户名&#x2F;密码（Token）认证，可以沿用 Flutter 现有 MQTT SDK。</p>
+<p>方案 B 的连接时序：</p>
+<ol>
+<li>App 用动态 PIN 发起 SPAKE2 配对，双向密钥确认完成。</li>
+<li>打印机在 Broker 侧注册该客户端独立的 Token 验证信息与 ACL。</li>
+<li>打印机通过 SPAKE2 派生的认证加密通道，把设备 SPKI 指纹、Token 与绑定 ID 下发给 App。</li>
+<li>App 把凭证存入系统安全存储（Keychain &#x2F; Keystore）。</li>
+<li>日常连接时 App 发起常规 MQTTS（8883）TLS 握手，Broker 返回设备自签名证书。</li>
+<li>App 严格校验服务端证书的 SPKI 指纹与本地保存的 Pin 一致；不一致就断开，绝不发送 Token。</li>
+<li>校验通过后，App 才在加密通道内发送带 Token 的 MQTT <code>CONNECT</code>。</li>
+<li>Broker 验证 Token、绑定客户端身份与 ACL，返回 CONNACK，业务长连接建立。</li>
+</ol>
+<p>方案 B 有四条不能退让的红线：</p>
+<ol>
+<li><strong>一机一密自签名，绝不共用私钥</strong>：打印机首次启动时在本地生成独立的设备密钥对与自签名证书并持久化（无需厂商建设 CA 系统）。<strong>严禁所有出厂设备共用同一套证书私钥</strong>，否则单台设备固件被提取就会导致全网设备遭受中间人攻击。</li>
+<li><strong>严格执行 SPKI 公钥指纹固定（Pinning）</strong>：App 从 SPAKE2 认证过的安全通道获取设备 SPKI（Subject Public Key Info）的 SHA-256 指纹，后续每次 TLS 握手都强制比对服务端证书公钥指纹与本地 Pin 是否一致，绝不允许写 <code>onBadCertificate =&gt; true</code>。这里有个容易被低估的工程细节：Dart 的 <code>onBadCertificate</code> 只在证书校验失败时才回调，回调拿到的证书对象只直接提供 DER 编码和 SHA-1 指纹，SPKI 指纹要自己从 DER 里解析提取；而且校验通过的证书不会进这个回调，“每次握手强制比对”在纯 Dart 里没有现成钩子。也就是说方案 B 在 Flutter 侧也不是零成本，这一点和方案 A 的 PSK 限制是同一类问题，选型时要一起算，不能默认 B 就便宜。</li>
+<li><strong>先过 TLS 身份核验，再发 Token</strong>：只有在 TLS 握手成功验证了打印机公钥指纹后，App 才允许在应用层发送包含 <code>Token</code> 的 MQTT <code>CONNECT</code> 报文。打印机侧对 <code>Token</code> 应存储加盐哈希摘要而非明文，验证通过后再绑定客户端身份与 ACL。</li>
+<li><strong>受控的密钥轮换</strong>：若设备因恢复出厂设置或安全策略轮换了自签名证书密钥对，必须通过已认证的更新流程或用户重新输入 PIN 走完 SPAKE2 配对来更新 App 侧的 Pin，严禁静默接受陌生公钥。</li>
+</ol>
+<h1 id="3-双路线对比与验证门槛"><a href="#3-双路线对比与验证门槛" class="headerlink" title="3. 双路线对比与验证门槛"></a>3. 双路线对比与验证门槛</h1><table>
+<thead>
+<tr>
+<th align="left">对比维度</th>
+<th align="left">方案 A：PAKE + TLS-PSK</th>
+<th align="left">方案 B：PAKE + 自签名证书 + Token</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>厂商 CA 依赖</strong></td>
+<td align="left">不需要</td>
+<td align="left">不需要</td>
+</tr>
+<tr>
+<td align="left"><strong>X.509 设备证书</strong></td>
+<td align="left">不需要</td>
+<td align="left">需要设备本地一机一密自签名证书</td>
+</tr>
+<tr>
+<td align="left"><strong>首次配对机制</strong></td>
+<td align="left">6 位动态 PIN + SPAKE2</td>
+<td align="left">6 位动态 PIN + SPAKE2</td>
+</tr>
+<tr>
+<td align="left"><strong>后续连接认证</strong></td>
+<td align="left">TLS 握手层直接验证 PSK</td>
+<td align="left">TLS 校验设备 SPKI Pin + MQTT 校验 Token</td>
+</tr>
+<tr>
+<td align="left"><strong>Mosquitto 侧成本</strong></td>
+<td align="left">原生支持 PSK，需验证动态热更新与踢下线</td>
+<td align="left">常规 TLS 配置，需实现 Token 校验与撤销</td>
+</tr>
+<tr>
+<td align="left"><strong>Flutter 侧成本</strong></td>
+<td align="left"><strong>高</strong>（Dart <code>SecureSocket</code> 不支持 PSK，需 FFI 接原生库）</td>
+<td align="left"><strong>中</strong>（可保留现有 MQTT SDK，但 SPKI 指纹提取与强制比对要自己实现并验证）</td>
+</tr>
+<tr>
+<td align="left"><strong>业务 Topic &#x2F; Payload</strong></td>
+<td align="left">零改动</td>
+<td align="left">零改动</td>
+</tr>
+</tbody></table>
+<p>验收清单（先通传输，再做 UI）：</p>
+<p>推进顺序上先验证底层传输与撤销能力，再开发完整配对 UI。以下任一 P0 项过不了，方案就不成立；任何情况下都不降级为明文 MQTT 或关闭证书校验来绕兼容性问题——那等于把设计目标本身放弃了。</p>
+<table>
+<thead>
+<tr>
+<th align="center">优先级</th>
+<th align="left">验证项目</th>
+<th align="left">核心通过条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><strong>P0</strong></td>
+<td align="left"><strong>Flutter 双端 + 目标 Broker 的 TLS-PSK</strong></td>
+<td align="left">使用测试 32 字节 PSK 完成双向握手、<code>CONNECT</code>、订阅与发布；实测确认协商出 <code>psk_dhe_ke</code> &#x2F; <code>ECDHE-PSK</code> 套件</td>
+</tr>
+<tr>
+<td align="center"><strong>P0</strong></td>
+<td align="left"><strong>凭证动态注册与实时撤销</strong></td>
+<td align="left">新增凭证立即可用、撤销后不可新连且<strong>现有长连接被立即断开</strong>，无影响打印任务的 Broker 重启</td>
+</tr>
+<tr>
+<td align="center"><strong>P0</strong></td>
+<td align="left"><strong>标准 PAKE 库跨平台互通</strong></td>
+<td align="left">打印机固件端与 Android&#x2F;iOS 端互通，通过 RFC 9382 测试向量，错误 PIN 无法完成双向密钥确认</td>
+</tr>
+<tr>
+<td align="center"><strong>P0</strong></td>
+<td align="left"><strong>配对与 Broker 授权原子绑定</strong></td>
+<td align="left">未完成双向确认的配对无法注册凭证；注册失败自动回滚不留孤儿授权</td>
+</tr>
+<tr>
+<td align="center"><strong>P0</strong></td>
+<td align="left"><strong>方案 B 备用校验强约束</strong></td>
+<td align="left">伪造自签名证书、公钥变更、其他公共 CA 证书均被严格阻断，且校验失败时绝不发送 Token</td>
+</tr>
+<tr>
+<td align="center"><strong>P0</strong></td>
+<td align="left"><strong>Topic 级 ACL 隔离</strong></td>
+<td align="left">伪造 Client ID、跨客户端订阅&#x2F;发布、匿名访问与 <code>$SYS/#</code> 访问均被拒绝</td>
+</tr>
+<tr>
+<td align="center"><strong>P0</strong></td>
+<td align="left"><strong>局域网旁路封堵</strong></td>
+<td align="left">未授权局域网设备无法通过 <code>1883</code>、Moonraker HTTP&#x2F;WebSocket 或调试接口绕过认证执行控制</td>
+</tr>
+<tr>
+<td align="center"><strong>P1</strong></td>
+<td align="left"><strong>抓包与负向安全测试</strong></td>
+<td align="left">抓包无明文 PIN 与 MQTT 载荷；重放旧确认值、篡改密文被拒；控制指令禁用 TLS 0-RTT</td>
+</tr>
+<tr>
+<td align="center"><strong>P1</strong></td>
+<td align="left"><strong>生命周期与边界压测</strong></td>
+<td align="left">跨连接 5 次错误锁定窗口；设备重启、OTA、IP 变更后自动重连与恢复出厂设置清除全部授权</td>
+</tr>
+</tbody></table>
+<h1 id="4-纵深防御：Topic-ACL、凭证生命周期与物理安全"><a href="#4-纵深防御：Topic-ACL、凭证生命周期与物理安全" class="headerlink" title="4. 纵深防御：Topic ACL、凭证生命周期与物理安全"></a>4. 纵深防御：Topic ACL、凭证生命周期与物理安全</h1><p>加密通道解决窃听与篡改，但合法授权的客户端仍可能越权，攻击者也可能绕道。消息权限、凭证生命周期、物理控制这三层还要各自设防。</p>
+<h2 id="4-1-身份强绑定与-Topic-ACL-矩阵"><a href="#4-1-身份强绑定与-Topic-ACL-矩阵" class="headerlink" title="4.1 身份强绑定与 Topic ACL 矩阵"></a>4.1 身份强绑定与 Topic ACL 矩阵</h2><p>假设业务沿用 <code>&#123;device_id&#125;/v1/</code> 前缀，不同手机 App 绑定后应拥有独立的 <code>client_id</code>（如 <code>app_001</code>、<code>app_002</code>），并在 Broker 侧严格执行最小权限访问控制表（ACL）：</p>
+<table>
+<thead>
+<tr>
+<th align="left">Topic 路径后缀</th>
+<th align="left">已授权 App 权限</th>
+<th align="left">打印机内部服务权限</th>
+<th align="left">安全设计意图</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>availability</code></td>
+<td align="left">仅订阅（Subscribe）</td>
+<td align="left">仅发布（Publish）</td>
+<td align="left">允许 App 感知设备在线状态，禁止伪造设备离线</td>
+</tr>
+<tr>
+<td align="left"><code>rpc/request/&#123;client_id&#125;</code></td>
+<td align="left"><strong>仅发布自己的</strong></td>
+<td align="left">订阅</td>
+<td align="left">隔离控制指令输入通道</td>
+</tr>
+<tr>
+<td align="left"><code>rpc/response/&#123;client_id&#125;</code></td>
+<td align="left"><strong>仅订阅自己的</strong></td>
+<td align="left">发布</td>
+<td align="left">防止其他已绑定客户端窥探指令回执</td>
+</tr>
+<tr>
+<td align="left"><code>state/snapshot/&#123;client_id&#125;</code></td>
+<td align="left"><strong>仅订阅自己的</strong></td>
+<td align="left">发布</td>
+<td align="left">隔离全量状态快照</td>
+</tr>
+<tr>
+<td align="left"><code>state/update/&#123;client_id&#125;</code></td>
+<td align="left"><strong>仅订阅自己的</strong></td>
+<td align="left">发布</td>
+<td align="left">隔离增量状态推送</td>
+</tr>
+<tr>
+<td align="left">其他客户端的私有 Topic</td>
+<td align="left"><strong>禁止读写</strong></td>
+<td align="left">按需授权</td>
+<td align="left">杜绝多手机接入时的横向越权</td>
+</tr>
+<tr>
+<td align="left"><code>$SYS/#</code> 及管理 Topic</td>
+<td align="left"><strong>默认禁止</strong></td>
+<td align="left">按管理职责授权</td>
+<td align="left">防止泄露 Broker 运行指标与在线客户端列表</td>
+</tr>
+</tbody></table>
+<p><strong>关键防冒用约束</strong>：<code>&#123;client_id&#125;</code> 与 ACL 身份的映射必须由 Broker 根据 TLS 层验证通过的 PSK Identity（方案 A）或认证通过的 Token（方案 B）强制绑定，绝不能轻信客户端在 MQTT <code>CONNECT</code> 里自报的 <code>ClientIdentifier</code>。这里有个实现层面的硬骨头：Mosquitto 自带 <code>acl_file</code> 的 <code>%c</code> 模式恰恰是按客户端自报的 Client ID 做匹配，stock 配置做不到上面要求的强制绑定。要实现它，需要动态安全插件或自写 Auth Plugin，在认证阶段把用户名与允许的 Client ID、Topic 前缀一起校验。</p>
+<h2 id="4-2-PIN-与绑定凭证生命周期"><a href="#4-2-PIN-与绑定凭证生命周期" class="headerlink" title="4.2 PIN 与绑定凭证生命周期"></a>4.2 PIN 与绑定凭证生命周期</h2><p>凭证生命周期状态机：</p>
+<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">出厂 / 恢复出厂 ─▶ 未配对</span><br><span class="line">未配对 ──用户在屏幕开启配对窗口──▶ 配对中</span><br><span class="line">配对中 ──认证失败（累计 &lt; 5 次）──▶ 配对中</span><br><span class="line">配对中 ──5 分钟超时 / 失败满 5 次 / 手动取消──▶ 未配对</span><br><span class="line">配对中 ──SPAKE2 双向确认 + 授权注册成功（PIN 原子失效）──▶ 已绑定</span><br><span class="line">已绑定 ──MQTTS 握手 + 身份/ACL 校验成功──▶ 已连接</span><br><span class="line">已连接 ──正常断开──▶ 已绑定（凭安全存储的凭证自动重连）</span><br><span class="line">已连接 / 已绑定 ──用户解绑或撤销──▶ 已撤销</span><br><span class="line">已撤销 ──清理凭证、踢下线、清除持久会话──▶ 未配对</span><br></pre></td></tr></table></figure></div>
+
+<ul>
+<li><strong>客户端安全存储</strong>：App 必须将派生出的 PSK 或下发的 <code>Token</code> + <code>SPKI Pin</code> 存入操作系统硬件级安全存储（iOS Keychain &#x2F; Android Keystore），严禁明文写入 <code>SharedPreferences</code> 或日志文件。</li>
+<li><strong>彻底的解绑与重置</strong>：用户在打印机屏幕移除已授权设备时，必须同步删除凭证、断开活跃连接并清理 Broker 持久会话；恢复出厂设置时必须一键清空全部已授权客户端记录。</li>
+</ul>
+<h2 id="4-3-控制指令防重放、防旁路与固件物理兜底"><a href="#4-3-控制指令防重放、防旁路与固件物理兜底" class="headerlink" title="4.3 控制指令防重放、防旁路与固件物理兜底"></a>4.3 控制指令防重放、防旁路与固件物理兜底</h2><ul>
+<li><strong>物理动作防积压与防重放</strong>：涉及喷头加热、热床升温、步进电机移动等物理动作的请求，默认禁止使用 MQTT <code>Retained</code> 标志，防止重连时触发历史控制指令；RPC Payload 里带请求 ID、时间戳有效期与幂等去重，避免 QoS 重投递引发重复动作。时间戳方案有个前提要注意：打印机断网时时钟可能漂移甚至没校准，有效期窗口要留足余量，或者改用单调递增序号绕开时钟依赖。</li>
+<li><strong>全面封堵局域网旁路</strong>：开启 8883 端口 MQTTS 的同时，<strong>必须关闭 <code>0.0.0.0:1883</code> 明文监听</strong>，并确保 Moonraker 的 HTTP&#x2F;WebSocket API 或调试端口未裸露在局域网网卡上。所有内部明文接口若确需保留，<strong>必须仅绑定 <code>127.0.0.1</code> 回环地址</strong>并配置独立内部凭证。</li>
+<li><strong>固件级物理安全红线</strong>：网络安全协议无法替代底层硬件保护。Klipper 固件层必须始终独立维持热失控保护（Thermal Runaway）、最高温度上限与物理限位校验——哪怕接入的是已授权的合法 App，危险物理指令也必须被固件直接拦截。</li>
+</ul>
+<h1 id="5-设计评审自检清单"><a href="#5-设计评审自检清单" class="headerlink" title="5. 设计评审自检清单"></a>5. 设计评审自检清单</h1><p>上线前对照下面 8 项逐一核查；每一项都要有对应的验证手段，而不是只在文档里打勾：</p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>动态秘密物理隔离</strong>：配对 PIN 是否由 CSPRNG 生成、仅在设备物理屏幕展示，且绝不出现在 mDNS 广播、日志或未认证网络接口中？</li>
+<li><input disabled="" type="checkbox"> <strong>配对窗口抗爆破</strong>：配对窗口是否设置了严格有效期（5 分钟）与跨连接累计错误上限（5 次即关闭窗口），且配对成功后原子失效？</li>
+<li><input disabled="" type="checkbox"> <strong>抗离线字典攻击</strong>：是否采用标准 PAKE（SPAKE2 &#x2F; SPAKE2+）完成双向密钥确认，而非明文传输 PIN 或仅做 <code>HMAC(PIN, Nonce)</code>？</li>
+<li><input disabled="" type="checkbox"> <strong>密钥隔离与派生</strong>：是否通过标准 HKDF 搭配设备&#x2F;客户端绑定上下文与独立用途标签派生传输凭证，而非直接复用 PIN 或确认密钥？</li>
+<li><input disabled="" type="checkbox"> <strong>传输层强校验与前向保密</strong>：<ul>
+<li>若采用 <strong>TLS-PSK</strong>：是否实测确认启用了 <code>psk_dhe_ke</code> &#x2F; <code>ECDHE-PSK</code> 前向保密套件，并禁用了控制指令的 TLS 0-RTT？</li>
+<li>若采用 <strong>自签名证书 + Token</strong>：是否确保一机一密私钥、严禁 <code>onBadCertificate =&gt; true</code>，且每次握手均强制校验 SPAKE2 通道交付的 SPKI 指纹后才发送 Token？</li>
+</ul>
+</li>
+<li><input disabled="" type="checkbox"> <strong>凭证生命周期闭环</strong>：绑定凭证是否存入手机系统安全存储（Keychain&#x2F;Keystore）？设备端解绑或撤销权限时，是否同步清理凭证并<strong>立即踢下线现有长连接</strong>？</li>
+<li><input disabled="" type="checkbox"> <strong>细粒度 ACL 与防冒用</strong>：Broker 是否强制将认证凭证映射到独立 <code>client_id</code> 执行 Topic 隔离，并默认禁用匿名访问与 <code>$SYS/#</code>？</li>
+<li><input disabled="" type="checkbox"> <strong>无旁路与物理兜底</strong>：局域网网卡是否已关闭未认证的 1883 端口、Moonraker 明文接口及调试端口？控制指令是否禁用了 <code>Retained</code> 并保留固件物理保护限制？</li>
+</ul>
+<h1 id="参考资料与规范"><a href="#参考资料与规范" class="headerlink" title="参考资料与规范"></a>参考资料与规范</h1><ul>
+<li><a class="link"   target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc8446" >RFC 8446<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a> — <em>The Transport Layer Security (TLS) Protocol Version 1.3</em></li>
+<li><a class="link"   target="_blank" rel="noopener" href="https://mosquitto.org/man/mosquitto-conf-5.html" >Eclipse Mosquitto 配置手册<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a> — TLS-PSK、身份映射与 ACL 配置</li>
+<li><a target="_blank" rel="noopener" href="https://api.dart.dev/stable/dart-io/SecureSocket-class.html">Dart <code>SecureSocket</code> API 文档</a> — 证书校验与 <code>onBadCertificate</code> 回调</li>
+</ul>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>标题:</strong> 3D 打印机局域网 MQTT 安全通信设计（下）：TLS-PSK 与证书固定两条路线的取舍</li>
+        <li><strong>作者:</strong> 枫</li>
+        <li><strong>创建于
+                :</strong> 2026-12-30 20:53:19</li>
+        
+            <li>
+                <strong>更新于
+                    :</strong> 2026-12-30 16:11:52
+            </li>
+        
+        <li>
+            <strong>链接:</strong> https://onlyna.github.io/klipper/printer-lan-mqtt-security-transport-options/
+        </li>
+        <li>
+            <strong>
+                版权声明:
+            </strong>
+            
+
+            
+                本文章采用 <a class="license" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0">CC BY-NC-SA 4.0</a> 进行许可。
+            
+        </li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/Moonraker/">#Moonraker</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/MQTT/">#MQTT</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/Mosquitto/">#Mosquitto</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E5%B1%80%E5%9F%9F%E7%BD%91%E5%AE%89%E5%85%A8/">#局域网安全</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/TLS/">#TLS</a>&nbsp;
+			</li>
+			
+		</ul>
+		
+
+		
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/klipper/printer-lan-mqtt-security-spake2-pairing/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">3D 打印机局域网 MQTT 安全通信设计（上）：用 6 位 PIN 做 SPAKE2 配对</span>
+						<span class="post-nav-item">下一篇</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">目录</div>
+		<div class="page-title">3D 打印机局域网 MQTT 安全通信设计（下）：TLS-PSK 与证书固定两条路线的取舍</div>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E6%96%B9%E6%A1%88-A%EF%BC%88%E8%AE%BE%E8%AE%A1%E9%A6%96%E9%80%89%EF%BC%89%EF%BC%9APAKE-TLS-PSK"><span class="nav-number">1.</span> <span class="nav-text">1. 方案 A（设计首选）：PAKE + TLS-PSK</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-1-Mosquitto-%E6%9C%8D%E5%8A%A1%E7%AB%AF%E9%85%8D%E7%BD%AE%E7%A4%BA%E6%84%8F"><span class="nav-number">1.1.</span> <span class="nav-text">1.1 Mosquitto 服务端配置示意</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#1-2-%E6%96%B9%E6%A1%88-A-%E7%9A%84%E4%B8%89%E4%B8%AA%E5%9D%91"><span class="nav-number">1.2.</span> <span class="nav-text">1.2 方案 A 的三个坑</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E6%96%B9%E6%A1%88-B%EF%BC%88%E5%85%BC%E5%AE%B9%E5%A4%87%E9%80%89%EF%BC%89%EF%BC%9ASPKI-%E8%AF%81%E4%B9%A6%E5%9B%BA%E5%AE%9A-%E9%AB%98%E5%BC%BA%E5%BA%A6-Token"><span class="nav-number">2.</span> <span class="nav-text">2. 方案 B（兼容备选）：SPKI 证书固定 + 高强度 Token</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#3-%E5%8F%8C%E8%B7%AF%E7%BA%BF%E5%AF%B9%E6%AF%94%E4%B8%8E%E9%AA%8C%E8%AF%81%E9%97%A8%E6%A7%9B"><span class="nav-number">3.</span> <span class="nav-text">3. 双路线对比与验证门槛</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#4-%E7%BA%B5%E6%B7%B1%E9%98%B2%E5%BE%A1%EF%BC%9ATopic-ACL%E3%80%81%E5%87%AD%E8%AF%81%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E4%B8%8E%E7%89%A9%E7%90%86%E5%AE%89%E5%85%A8"><span class="nav-number">4.</span> <span class="nav-text">4. 纵深防御：Topic ACL、凭证生命周期与物理安全</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#4-1-%E8%BA%AB%E4%BB%BD%E5%BC%BA%E7%BB%91%E5%AE%9A%E4%B8%8E-Topic-ACL-%E7%9F%A9%E9%98%B5"><span class="nav-number">4.1.</span> <span class="nav-text">4.1 身份强绑定与 Topic ACL 矩阵</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2-PIN-%E4%B8%8E%E7%BB%91%E5%AE%9A%E5%87%AD%E8%AF%81%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="nav-number">4.2.</span> <span class="nav-text">4.2 PIN 与绑定凭证生命周期</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-3-%E6%8E%A7%E5%88%B6%E6%8C%87%E4%BB%A4%E9%98%B2%E9%87%8D%E6%94%BE%E3%80%81%E9%98%B2%E6%97%81%E8%B7%AF%E4%B8%8E%E5%9B%BA%E4%BB%B6%E7%89%A9%E7%90%86%E5%85%9C%E5%BA%95"><span class="nav-number">4.3.</span> <span class="nav-text">4.3 控制指令防重放、防旁路与固件物理兜底</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#5-%E8%AE%BE%E8%AE%A1%E8%AF%84%E5%AE%A1%E8%87%AA%E6%A3%80%E6%B8%85%E5%8D%95"><span class="nav-number">5.</span> <span class="nav-text">5. 设计评审自检清单</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99%E4%B8%8E%E8%A7%84%E8%8C%83"><span class="nav-number">6.</span> <span class="nav-text">参考资料与规范</span></a></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+        <div class="text-center">
+            &copy;
+            
+              <span>2022</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-heart fa-beat" style="--fa-animation-duration: 0.5s; color: #f54545"></i>&nbsp;&nbsp;<a href="/">枫</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        共撰写了 56 篇文章
+                    </span>
+                    
+                        <span>
+                            共 66.3k 字
+                        </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script data-swup-reload-script src="https://cn.vercount.one/js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">访问人数</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">总访问量</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">由 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a> 驱动</span>
+            <span class="text-sm lg:block">主题&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                博客已运行 <span class="odometer" id="runtime_days" ></span> 天 <span class="odometer" id="runtime_hours"></span> 小时 <span class="odometer" id="runtime_minutes"></span> 分钟 <span class="odometer" id="runtime_seconds"></span> 秒
+            </div>
+        
+        
+            <script data-swup-reload-script>
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+            
+                
+        
+                
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+		<li class="right-bottom-tools rss flex justify-center items-center">
+			<a class="flex justify-center items-center" href="/atom.xml" target="_blank">
+				<i class="fa-regular fa-rss"></i>
+			</a>
+		</li>
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="图片查看器">
+	<button class="image-viewer-close" type="button" aria-label="关闭">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="上一页">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="关闭">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="下一页">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+	<div class="search-pop-overlay">
+	<div class="popup search-popup">
+		<div class="search-header">
+			<span class="search-input-field-pre">
+				<i class="fa-solid fa-keyboard"></i>
+			</span>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="站内搜索您需要的内容..." spellcheck="false" type="search" class="search-input">
+			</div>
+			<span class="popup-btn-close">
+				<i class="fa-solid fa-times"></i>
+			</span>
+		</div>
+		<div id="search-result">
+			<div id="no-result">
+				<i class="fa-solid fa-spinner fa-spin-pulse fa-5x fa-fw"></i>
+			</div>
+		</div>
+	</div>
+</div>
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
+
+
+
+
+
+
+
+  
+<script src="/js/build/libs/Typed.min.js"></script>
+
+
+
+
+
+
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+    
+<script src="/js/build/libs/pangu.min.js"></script>
+
+
+
+	
+</body>
+
+</html>
