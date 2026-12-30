@@ -12,7 +12,7 @@
   <rights>All rights reserved 2026, 枫</rights>
   <subtitle>快乐学习</subtitle>
   <title>Jeffrey's Notes</title>
-  <updated>2026-12-30T10:06:13.832Z</updated>
+  <updated>2026-12-30T10:07:57.578Z</updated>
   <entry>
     <author>
       <name>枫</name>
@@ -32,7 +32,7 @@
     <published>2026-12-30T12:53:19.000Z</published>
     <summary>配对之后业务通道怎么走：TLS-PSK 与 SPKI 证书固定两条路线的取舍、坑与验证门槛。</summary>
     <title>3D 打印机局域网 MQTT 安全通信设计（下）：TLS-PSK 与证书固定两条路线的取舍</title>
-    <updated>2026-12-30T10:06:13.832Z</updated>
+    <updated>2026-12-30T10:07:57.578Z</updated>
   </entry>
   <entry>
     <author>
@@ -53,7 +53,7 @@
     <published>2026-12-30T08:27:41.000Z</published>
     <summary>宿主机用 flutter-elinux 交叉编译 ARM64 AOT 产物，板端用 flutter-pi 走 DRM/KMS 渲染，含抢屏与触控校准。</summary>
     <title>RK3568 上运行 Flutter 实战：flutter-elinux 交叉编译与 flutter-pi 部署</title>
-    <updated>2026-12-30T10:06:13.831Z</updated>
+    <updated>2026-12-30T10:07:57.577Z</updated>
   </entry>
   <entry>
     <author>
@@ -74,7 +74,7 @@
     <published>2026-12-16T15:31:47.000Z</published>
     <summary>不用云、不建 CA：用屏幕 6 位 PIN 做信任锚点，SPAKE2 配对挡住离线字典爆破。</summary>
     <title>3D 打印机局域网 MQTT 安全通信设计（上）：用 6 位 PIN 做 SPAKE2 配对</title>
-    <updated>2026-12-30T10:06:13.832Z</updated>
+    <updated>2026-12-30T10:07:57.578Z</updated>
   </entry>
   <entry>
     <author>
@@ -94,7 +94,7 @@
     <published>2026-12-08T02:47:29.000Z</published>
     <summary>屏幕自己乱点时，先用 evtest 分清是触摸驱动上报了假事件，还是上层应用的问题。</summary>
     <title>记一次 Linux 设备屏幕“鬼畜”排查：用 evtest 快速软硬件定界</title>
-    <updated>2026-12-30T10:06:13.831Z</updated>
+    <updated>2026-12-30T10:07:57.577Z</updated>
   </entry>
   <entry>
     <author>
@@ -113,7 +113,7 @@
     <published>2026-12-04T09:34:23.000Z</published>
     <summary>长流程占住 G-code 锁时如何安全取消：检查点、协程打断与归零状态清理。</summary>
     <title>Klipper 软取消：如何取消占住 G-code 锁的长流程</title>
-    <updated>2026-12-30T10:06:13.832Z</updated>
+    <updated>2026-12-30T10:07:57.578Z</updated>
   </entry>
   <entry>
     <author>
@@ -134,7 +134,7 @@
     <published>2026-12-01T09:24:37.000Z</published>
     <summary>U 盘大体积 G-code 并发解析的优化：元数据、队列与解析流水线怎么拆。</summary>
     <title>如何优化 U 盘大体积 G-code 的并发解析</title>
-    <updated>2026-12-30T10:06:13.832Z</updated>
+    <updated>2026-12-30T10:07:57.578Z</updated>
   </entry>
   <entry>
     <author>
@@ -153,7 +153,7 @@
     <published>2026-11-30T08:58:19.000Z</published>
     <summary>温度变化会让床面形变漂移：温漂模型原理与不同温度下的床面补偿方法。</summary>
     <title>热床调平：温漂模型原理与不同温度下的床面补偿</title>
-    <updated>2026-12-30T10:06:13.831Z</updated>
+    <updated>2026-12-30T10:07:57.577Z</updated>
   </entry>
   <entry>
     <author>
@@ -174,7 +174,7 @@
     <published>2026-11-30T07:47:36.000Z</published>
     <summary>Moonraker 对象订阅的状态聚合、增量推送与订阅合并机制解析。</summary>
     <title>Moonraker 对象订阅机制解析：状态聚合、增量推送与订阅合并</title>
-    <updated>2026-12-30T10:06:13.832Z</updated>
+    <updated>2026-12-30T10:07:57.578Z</updated>
   </entry>
   <entry>
     <author>
@@ -195,7 +195,7 @@
     <published>2026-11-29T12:37:19.000Z</published>
     <summary>打印中途断线后，Qt 上位机如何重连 Moonraker 并恢复状态而不误操作。</summary>
     <title>打印中途断线怎么办：Qt 上位机的 Moonraker 重连与状态恢复设计</title>
-    <updated>2026-12-30T10:06:13.832Z</updated>
+    <updated>2026-12-30T10:07:57.578Z</updated>
   </entry>
   <entry>
     <author>
@@ -216,7 +216,7 @@
     <published>2026-11-22T13:15:00.000Z</published>
     <summary>Moonraker 文件管理、G-code 元数据解析与打印队列的内部机制。</summary>
     <title>Moonraker 文件管理、G-code 元数据解析与打印队列机制</title>
-    <updated>2026-12-30T10:06:13.832Z</updated>
+    <updated>2026-12-30T10:07:57.578Z</updated>
   </entry>
   <entry>
     <author>
@@ -241,7 +241,7 @@
       <![CDATA[<h1 id="1-通信接口选型：REST-vs-WebSocket"><a href="#1-通信接口选型：REST-vs-WebSocket" class="headerlink" title="1. 通信接口选型：REST vs WebSocket"></a>1. 通信接口]]>
     </summary>
     <title>基于 Qt + Moonraker WebSocket 开发 Klipper 轻量控制端</title>
-    <updated>2026-12-30T10:06:13.832Z</updated>
+    <updated>2026-12-30T10:07:57.578Z</updated>
   </entry>
   <entry>
     <author>
@@ -261,7 +261,7 @@
       <![CDATA[<h1 id="报错不能只翻译：Moonraker-错误索引器的匹配、去重、落库与重译"><a href="#报错不能只翻译：Moonraker-错误索引器的匹配、去重、落库与重译" class="headerlink" title="报错不能只翻译：Moonraker 错误索引]]>
     </summary>
     <title>报错不能只翻译：Moonraker 错误索引器的匹配、去重、落库与重译</title>
-    <updated>2026-12-30T10:06:13.832Z</updated>
+    <updated>2026-12-30T10:07:57.578Z</updated>
   </entry>
   <entry>
     <author>
@@ -286,7 +286,7 @@
       <![CDATA[<h1 id="1-组件发现机制与生命周期"><a href="#1-组件发现机制与生命周期" class="headerlink" title="1. 组件发现机制与生命周期"></a>1. 组件发现机制与生命周期</h1><p>Moonraker 采用高度模块化的 Compo]]>
     </summary>
     <title>编写 Moonraker 自定义 Component：从生命周期到 JSON-RPC 端点扩展</title>
-    <updated>2026-12-30T10:06:13.832Z</updated>
+    <updated>2026-12-30T10:07:57.578Z</updated>
   </entry>
   <entry>
     <author>
@@ -309,7 +309,7 @@
       <![CDATA[<h1 id="1-报错本质：预调度窗口与时钟同步"><a href="#1-报错本质：预调度窗口与时钟同步" class="headerlink" title="1. 报错本质：预调度窗口与时钟同步"></a>1. 报错本质：预调度窗口与时钟同步</h1><p>在 Klippe]]>
     </summary>
     <title>从 Timer too close 说起：Klipper 上下位机调度与排错指南</title>
-    <updated>2026-12-30T10:06:13.832Z</updated>
+    <updated>2026-12-30T10:07:57.578Z</updated>
   </entry>
   <entry>
     <author>
@@ -332,7 +332,7 @@
       <![CDATA[<h1 id="1-Jinja2-模板的求值时机与执行模型"><a href="#1-Jinja2-模板的求值时机与执行模型" class="headerlink" title="1. Jinja2 模板的求值时机与执行模型"></a>1. Jinja2 模板的求值时机与执行模型]]>
     </summary>
     <title>Klipper 宏系统（Jinja2）执行模型与 printer.cfg 工程化实践</title>
-    <updated>2026-12-30T10:06:13.832Z</updated>
+    <updated>2026-12-30T10:07:57.578Z</updated>
   </entry>
   <entry>
     <author>
@@ -355,7 +355,7 @@
       <![CDATA[<h1 id="1-分层架构与进程边界"><a href="#1-分层架构与进程边界" class="headerlink" title="1. 分层架构与进程边界"></a>1. 分层架构与进程边界</h1><p>在典型的 Klipper 生态部署中，上位机（Linux SBC]]>
     </summary>
     <title>Moonraker 与 Klippy 的进程间通信机制解析</title>
-    <updated>2026-12-30T10:06:13.832Z</updated>
+    <updated>2026-12-30T10:07:57.578Z</updated>
   </entry>
   <entry>
     <author>
@@ -379,7 +379,7 @@
       <![CDATA[<h2 id="问题背景"><a href="#问题背景" class="headerlink" title="问题背景"></a>问题背景</h2><p>在开发基于Qt的Linux应用程序时，经常需要通过D-Bus与NetworkManager交互来管理WiFi连接。然而，默认]]>
     </summary>
     <title>解决Qt程序中NetworkManager WiFi操作权限问题的完整指南</title>
-    <updated>2026-12-30T10:06:13.831Z</updated>
+    <updated>2026-12-30T10:07:57.577Z</updated>
   </entry>
   <entry>
     <author>
@@ -400,7 +400,7 @@
 <p>在 C++ 中，<strong>std::unique_ptr</strong> 是 C++11 引入的智能指针，用于管理动态分配的资源，提供独占所有权语义。它确保一个资源在任一时刻仅由一个指针拥有，自动释放资源，避免内存泄漏。<strong>st]]>
     </summary>
     <title>独占智能指针（std::unique_ptr）</title>
-    <updated>2026-12-30T10:06:13.830Z</updated>
+    <updated>2026-12-30T10:07:57.576Z</updated>
   </entry>
   <entry>
     <author>
@@ -421,7 +421,7 @@
 <p>在 C++ 中，智能指针（Smart Pointers）是用于管理动态分配内存的工具，可以自动释放内存，避免内存泄漏。它们在 C++11 及后续标准中通过标准库 <memory> 提供，主要包括以下三种类型：<br>C++11中提供了三种智能指针，]]>
     </summary>
     <title>共享智能指针 （std::shared_ptr）</title>
-    <updated>2026-12-30T10:06:13.830Z</updated>
+    <updated>2026-12-30T10:07:57.576Z</updated>
   </entry>
   <entry>
     <author>
@@ -442,6 +442,6 @@
 <p>C++11 为我们带来了许多极大提升代码可读性与开发效率的新特性，其中之一就是 基于范围的 for 循环（range-based for loop）。它让我们在遍历容器（如数组、std::vector、std::map 等）时，不再需要写复杂的下标]]>
     </summary>
     <title>基于范围的for循环</title>
-    <updated>2026-12-30T10:06:13.830Z</updated>
+    <updated>2026-12-30T10:07:57.576Z</updated>
   </entry>
 </feed>
