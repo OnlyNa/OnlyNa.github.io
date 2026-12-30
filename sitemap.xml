@@ -236,6 +236,15 @@
   </url>
   
   <url>
+    <loc>https://onlyna.github.io/everyday/rk3568-flutter-cross-compile/</loc>
+    
+    <lastmod>2026-12-30</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://onlyna.github.io/2026/11/30/klipper/bed-leveling-thermal-drift-model/</loc>
     
     <lastmod>2026-12-30</lastmod>
@@ -733,6 +742,41 @@
   </url>
   
   <url>
+    <loc>https://onlyna.github.io/tags/Flutter/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://onlyna.github.io/tags/RK3568/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://onlyna.github.io/tags/%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://onlyna.github.io/tags/%E5%B5%8C%E5%85%A5%E5%BC%8F-Linux/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://onlyna.github.io/tags/DRM/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://onlyna.github.io/tags/wsl/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
@@ -945,6 +989,13 @@
   </url>
   
   <url>
+    <loc>https://onlyna.github.io/categories/Klipper/Python/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://onlyna.github.io/categories/klipper/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
@@ -960,13 +1011,6 @@
   
   <url>
     <loc>https://onlyna.github.io/categories/Klipper/Qt/</loc>
-    <lastmod>2026-12-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://onlyna.github.io/categories/Klipper/Python/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
