@@ -94,7 +94,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://onlyna.github.io/images/site/logo.png">
 <meta property="article:published_time" content="2024-08-31T17:33:24.000Z">
-<meta property="article:modified_time" content="2026-12-30T09:43:09.303Z">
+<meta property="article:modified_time" content="2026-12-30T09:45:18.411Z">
 <meta property="article:author" content="枫">
 <meta property="article:tag" content="C++">
 <meta property="article:tag" content="C++11">
@@ -905,7 +905,7 @@
 	<div class="page-template-content markdown-body">
 		
 
-		<div id="tag-float-stage" style="position:relative;height:min(72vh,640px);min-height:440px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 20% 18%,rgba(66,90,239,.13),transparent 45%),radial-gradient(circle at 82% 80%,rgba(54,125,247,.11),transparent 45%),linear-gradient(150deg,rgba(66,90,239,.05),rgba(54,125,247,.02));border:1px solid rgba(66,90,239,.22)">
+		<div id="tag-float-stage" style="position:relative;height:min(78vh,700px);min-height:520px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 20% 18%,rgba(66,90,239,.13),transparent 45%),radial-gradient(circle at 82% 80%,rgba(54,125,247,.11),transparent 45%),linear-gradient(150deg,rgba(66,90,239,.05),rgba(54,125,247,.02));border:1px solid rgba(66,90,239,.22)">
 <canvas id="tag-float-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
 <div id="tag-float-hint" style="position:absolute;left:14px;bottom:12px;font-size:12px;opacity:.65;pointer-events:none">标签自由漂浮 · 鼠标靠近会避让 · 点击进入标签</div>
 </div>
@@ -932,8 +932,8 @@
     el.href = a.getAttribute('href');
     el.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:' + palette[i % palette.length] + ';flex-shrink:0"></span>' + name +
       '<span style="font-size:.62em;opacity:.55;font-weight:400">' + count + '</span>';
-    var size = 12.5 + 13 * Math.sqrt(count / 20);
-    el.style.cssText = 'position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;' +
+    var size = 12 + 11.5 * Math.sqrt(count / 20);
+    el.style.cssText = 'position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;' +
       'background:rgba(255,255,255,.82);border:1px solid rgba(66,90,239,.25);box-shadow:0 6px 18px rgba(30,45,110,.10);' +
       'backdrop-filter:blur(6px);color:inherit;font-weight:600;line-height:1.25;white-space:nowrap;text-decoration:none;' +
       'font-size:' + size + 'px;will-change:transform;z-index:' + (10 + count);
@@ -989,8 +989,8 @@
         }
         for (var j = i + 1; j < tags.length; j++) {
           var o = tags[j], ox = t.fx - o.fx, oy = t.fy - o.fy;
-          if (Math.abs(ox) < (t.halfW + o.halfW) * 0.9 && Math.abs(oy) < (t.halfH + o.halfH) * 1.2) {
-            var len = Math.hypot(ox, oy) || 1, f = 55 * move;
+          if (Math.abs(ox) < (t.halfW + o.halfW) * 1.02 && Math.abs(oy) < (t.halfH + o.halfH) * 1.35) {
+            var len = Math.hypot(ox, oy) || 1, f = 130 * move;
             t.vx += ox / len * f; t.vy += oy / len * f;
             o.vx -= ox / len * f; o.vy -= oy / len * f;
           }
